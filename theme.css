@@ -86,7 +86,9 @@ body:has(.theme-toggle.floating){padding-top:44px}
 
 html[data-theme="light"]{--bg:#f8f4ec;--card:#fffdf8;--ink:#1c1a17;--muted:#6f685d;--line:#ece4d6;--shadow:0 10px 24px rgba(28,26,23,.10);--tile:#ddd5c7;--tilebg:rgba(255,255,255,.35)}
 html[data-theme="dark"]{--tile:#2d2c31;--tilebg:rgba(255,255,255,.02)}
-body{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:500}
+body{font-family:ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;font-weight:500}
+h1,h2,.code,.btn,.score b,.pl b,.big,.secret,.slot,.cell,.key,.timer,.wordbar,.blanks,.qcard,.dd-tiles span,.letters b,.chip,.reveal b,.final .big b,.res b{font-family:"Geist",ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif}
+h1{letter-spacing:-.04em}
 .wrap{position:relative;z-index:1}
 h1{font-weight:800;letter-spacing:-.035em;font-size:clamp(2.4rem,9vw,3.2rem);line-height:1}
 .sub{font-weight:500}

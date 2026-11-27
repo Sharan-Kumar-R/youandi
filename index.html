@@ -24,7 +24,7 @@
 <script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f8f4ec;--ink:#1c1a17;--muted:#6f685d;--tile:#d9d1c3;--accent:#ef5b3a;--gold:#f4b73f;
@@ -40,7 +40,7 @@
 [data-theme="dark"] footer a{color:#ff8a66}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
 .bgtiles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .bgtiles span{position:absolute;display:grid;place-items:center;border:3px solid var(--tile);color:var(--tile);border-radius:12px;font-weight:800;background:var(--tilebg);animation:float var(--d,9s) ease-in-out infinite alternate}
 .bgtiles span.hot{background:var(--gold);border-color:var(--gold);color:#5a3d00;opacity:.85}
@@ -148,6 +148,12 @@ header{animation:rise .5s ease both}
 .quiz .art span.sel{background:#3a3a44;transform:translateY(-3px);box-shadow:0 0 0 2px #36c5f0}
 .quiz .art span.ok{background:#22b573;animation:okpop .4s ease both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+h1,.card h2,.step strong,.logo h1{font-family:"Geist",ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;font-weight:800}
+.card h2{letter-spacing:-.025em}
+.logo h1{letter-spacing:-.04em}
+.tag,.card p,.step div,footer{font-weight:600}
+.bgtiles span,.number .art b,.quiz .art span{font-family:"Geist",ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif}
 </style>
 </head>
 <body>
