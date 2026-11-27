@@ -76,17 +76,22 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .back{display:inline-block;color:var(--muted);text-decoration:none;font-weight:500;margin-bottom:4px}
 .foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:8px}
 </style>
+<meta name="theme-color" content="#f8f4ec">
+<link rel="icon" href="icons/doodle.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <div class="wrap">
 
   <section id="lobby" class="screen">
     <a href="./" class="back">&larr; All games</a>
+    <img class="gicon" src="icons/doodle.svg" alt="" width="72" height="72">
     <h1>Doodle <span>Duel</span></h1>
-    <p class="sub">Draw. Guess. Laugh. Play live with a friend 🎨</p>
+    <p class="sub">One player draws, the other guesses.</p>
     <div class="card">
       <label for="name">Your name</label>
-      <input id="name" class="inp" maxlength="16" placeholder="e.g. Sunshine">
+      <input id="name" class="inp" maxlength="16" placeholder="Your name">
     </div>
     <div class="card">
       <button id="createBtn" class="btn" style="width:100%">Create a room</button>
@@ -136,7 +141,6 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
       <input id="guess" class="inp" placeholder="Type your guess..." autocomplete="off" disabled>
       <button id="guessBtn" class="btn" disabled>Guess</button>
     </div>
-    <p class="foot">Stay on your video call and have fun 🎨</p>
   </section>
 
 </div>
@@ -234,7 +238,7 @@ function setupConn(c){
 function partnerLeft(){
   if(phase==='left') return;
   phase='left'; clearInterval(timerId); clearTimeout(turnTimeout);
-  setOverlay(`<h2>${esc(partnerName)} left 😢</h2><p>The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`);
+  setOverlay(`<h2>${esc(partnerName)} left</h2><p>The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`);
   show('game');
 }
 
@@ -243,7 +247,7 @@ function onMsg(m){
     case 'hello':
       partnerName=m.name||'Player 2';
       show('game'); updateScores();
-      addFeed(`${partnerName} joined. Let's play!`,'sys');
+      addFeed(`${partnerName} joined.`,'sys');
       if(me==='host'){ const st={t:'turn',drawer:'host',round:1}; send(st); beginTurn(st.drawer,st.round); }
       break;
     case 'turn': beginTurn(m.drawer,m.round); break;
@@ -273,10 +277,10 @@ function beginTurn(d,r){
   $('#wordbar').innerHTML='';
   if(iDraw){
     const opts=deck.pool(3).slice(0,3); deck.mark(...opts);
-    setOverlay(`<h2>Your turn to draw ✏️</h2><p>Pick a word</p><div class="choices">${opts.map(w=>`<button class="btn" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`);
+    setOverlay(`<h2>Your turn to draw</h2><p>Pick a word</p><div class="choices">${opts.map(w=>`<button class="btn" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`);
     $('#overlay').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>pickWord(b.dataset.w));
   } else {
-    setOverlay(`<h2>Get ready to guess 🤔</h2><p class="dots">${esc(partnerName)} is picking a word</p>`);
+    setOverlay(`<h2>Get ready to guess</h2><p class="dots">${esc(partnerName)} is picking a word</p>`);
   }
 }
 
@@ -336,11 +340,11 @@ function handleEnd(m){
   const iDrew=m.drawer===me;
   let title, line;
   if(m.guessed){
-    title=iDrew?`${esc(partnerName)} got it! 🎉`:'You got it! 🎉';
+    title=iDrew?`${esc(partnerName)} got it!`:'You got it!';
     line=iDrew?`+${m.dp} for you, +${m.gp} for ${esc(partnerName)}`:`+${m.gp} for you, +${m.dp} for ${esc(partnerName)}`;
     addFeed(`${iDrew?partnerName:'You'} guessed "${m.word}"!`,'ok');
   } else {
-    title="Time's up! ⏰"; line='No points this round';
+    title="Time's up!"; line='No points this round';
     addFeed(`The word was "${m.word}"`,'sys');
   }
   mask=[...m.word]; renderWord();
@@ -457,7 +461,7 @@ window.addEventListener('beforeunload',()=>{ if(peer) peer.destroy(); });
 buildTools();
 try{ const n=localStorage.getItem('dd-name'); if(n) $('#name').value=n; }catch(e){}
 const roomParam=new URLSearchParams(location.search).get('room');
-if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join 🎨',4000); }
+if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join',4000); }
 </script>
 </body>
 </html>

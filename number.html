@@ -87,17 +87,22 @@ label{display:block;font-weight:500;margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:10;max-width:90vw;text-align:center}
 .foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:10px}
 </style>
+<meta name="theme-color" content="#f8f4ec">
+<link rel="icon" href="icons/number.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <div class="wrap">
 
   <section id="lobby" class="screen">
     <a href="./" class="back">&larr; All games</a>
+    <img class="gicon" src="icons/number.svg" alt="" width="72" height="72">
     <h1>Number <span>Duel</span></h1>
-    <p class="sub">Set a secret number. Crack theirs first 🔢</p>
+    <p class="sub">Set a secret number and crack the other player's first.</p>
     <div class="card">
       <label for="name">Your name</label>
-      <input id="name" class="inp" maxlength="16" placeholder="e.g. Sunshine">
+      <input id="name" class="inp" maxlength="16" placeholder="Your name">
     </div>
     <div class="card">
       <button id="createBtn" class="btn" style="width:100%">Create a room</button>
@@ -144,7 +149,6 @@ label{display:block;font-weight:500;margin-bottom:6px}
       <div class="col"><h3>Your guesses</h3><div class="hist" id="myHist"></div></div>
       <div class="col"><h3>Their guesses on <b id="mySecret"></b></h3><div class="hist" id="theirHist"></div></div>
     </div>
-    <p class="foot">Stay on your video call and trash-talk freely 🔢</p>
   </section>
 
 </div>
@@ -216,7 +220,7 @@ function setupConn(c){
 function partnerLeft(){
   if(phase==='left') return;
   phase='left';
-  openModal(`<h2>${esc(partnerName)} left 😢</h2><p style="color:var(--muted)">The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`);
+  openModal(`<h2>${esc(partnerName)} left</h2><p style="color:var(--muted)">The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`);
 }
 
 function onMsg(m){
@@ -308,7 +312,7 @@ function gotResult(m){
   myHist.push({g:m.g,b:m.b,c:m.c});
   turn=other;
   render();
-  if(m.b===digits) toast('Cracked it! 🎉');
+  if(m.b===digits) toast('Cracked it!');
   checkEnd();
 }
 
@@ -327,7 +331,7 @@ function checkEnd(){
 
 function showResult(){
   if(phase!=='over') return;
-  const title = result==='draw' ? "It's a tie! 🤝" : result===me ? 'You cracked it! 🎉' : `${esc(partnerName)} wins! 🏆`;
+  const title = result==='draw' ? "It's a tie!" : result===me ? 'You cracked it!' : `${esc(partnerName)} wins!`;
   openModal(`<h2>${title}</h2><p style="color:var(--muted);margin:0">${myHist.length} guesses each</p>
     <div class="reveal"><div><small>Your number</small><b>${esc(secret)}</b></div><div><small>${esc(partnerName)}'s number</small><b>${theirSecret?esc(theirSecret):'…'}</b></div></div>
     <button class="btn" id="againBtn" style="width:100%">Play again</button>`);
@@ -346,7 +350,7 @@ function render(){
   $('#meName').textContent=myName+' (you)'; $('#themName').textContent=partnerName;
   $('#meWins').textContent=wins[me]+(wins[me]===1?' win':' wins');
   $('#themWins').textContent=wins[other]+(wins[other]===1?' win':' wins');
-  const setupInfo = l => l ? 'Locked in 🔒' : 'Choosing…';
+  const setupInfo = l => l ? 'Locked in' : 'Choosing…';
   $('#meInfo').textContent = phase==='setup' ? setupInfo(meLocked) : `${myHist.length} guesses`;
   $('#themInfo').textContent = phase==='setup' ? setupInfo(themLocked) : `${theirHist.length} guesses`;
   $('#meBox').classList.toggle('turn', phase==='play' && turn===me);
@@ -363,12 +367,12 @@ function render(){
     else st.innerHTML=`Set your secret ${digits}-digit number<small>No repeated digits${me==='host'?' · you pick 3 or 4 digits':''}${themLocked?' · '+esc(partnerName)+' is locked in':''}</small>`;
   } else if(phase==='play'){
     let extra='';
-    if(themCracked && !meCracked) extra=`<small>${esc(partnerName)} cracked yours! Last chance to tie 😬</small>`;
+    if(themCracked && !meCracked) extra=`<small>${esc(partnerName)} cracked yours! Last chance to tie</small>`;
     else if(meCracked && !themCracked) extra=`<small>You cracked it! ${esc(partnerName)} gets one last guess</small>`;
     if(turn===me) st.innerHTML = waiting ? '<span class="dots">Checking</span>' : `Your turn! Guess their number${extra}`;
     else st.innerHTML = `<span class="dots">${esc(partnerName)} is guessing</span>${extra}`;
   } else if(phase==='over'){
-    st.innerHTML = result==='draw' ? "It's a tie!" : result===me ? 'You won! 🎉' : `${esc(partnerName)} won`;
+    st.innerHTML = result==='draw' ? "It's a tie!" : result===me ? 'You won!' : `${esc(partnerName)} won`;
   }
 
   const showEntry = phase==='setup' && !meLocked ? entry : phase==='play' ? entry : meLocked && phase==='setup' ? '•'.repeat(digits) : '';
@@ -378,7 +382,7 @@ function render(){
   const keys=['1','2','3','4','5','6','7','8','9','del','0','ok'];
   $('#pad').hidden = phase==='over';
   $('#pad').innerHTML = keys.map(k=>{
-    const label = k==='del'?'⌫':k==='ok'?(phase==='setup'&&meLocked?'✏️':'✓'):k;
+    const label = k==='del'?'⌫':k==='ok'?(phase==='setup'&&meLocked?'Edit':'✓'):k;
     const used = /\d/.test(k) && entry.includes(k);
     const dis = phase==='setup'&&meLocked ? k!=='ok' : !canType;
     return `<button class="key ${k==='ok'?'go':''} ${used?'used':''}" data-k="${k}" ${dis?'disabled':''}>${label}</button>`;
@@ -409,7 +413,7 @@ window.addEventListener('beforeunload',()=>{ if(peer) peer.destroy(); });
 
 try{ const n=localStorage.getItem('dd-name'); if(n) $('#name').value=n; }catch(e){}
 const roomParam=new URLSearchParams(location.search).get('room');
-if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join 🔢',4000); }
+if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join',4000); }
 </script>
 </body>
 </html>

@@ -84,17 +84,22 @@ label{display:block;font-weight:500;margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:10;max-width:90vw;text-align:center}
 .foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:8px}
 </style>
+<meta name="theme-color" content="#f8f4ec">
+<link rel="icon" href="icons/two.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <div class="wrap">
 
   <section id="lobby" class="screen">
     <a href="./" class="back">&larr; All games</a>
+    <img class="gicon" src="icons/two.svg" alt="" width="72" height="72">
     <h1>Two <span>Clues</span></h1>
-    <p class="sub">Draw two clues to a word. Guess theirs from two drawings ✌️</p>
+    <p class="sub">Draw two clues for your word, then guess theirs.</p>
     <div class="card">
       <label for="name">Your name</label>
-      <input id="name" class="inp" maxlength="16" placeholder="e.g. Sunshine">
+      <input id="name" class="inp" maxlength="16" placeholder="Your name">
     </div>
     <div class="card">
       <button id="createBtn" class="btn" style="width:100%">Create a room</button>
@@ -142,7 +147,7 @@ label{display:block;font-weight:500;margin-bottom:6px}
       <button class="tbtn" id="undoBtn">Undo</button>
       <button class="tbtn" id="clearBtn">Clear</button>
       <span class="spacer"></span>
-      <button class="btn" id="doneBtn">Done ✓</button>
+      <button class="btn" id="doneBtn">Done</button>
     </div>
     <div id="guessArea" hidden>
       <div class="blanks" id="blanks"></div>
@@ -153,7 +158,6 @@ label{display:block;font-weight:500;margin-bottom:6px}
       </div>
       <div class="center" style="margin-top:8px"><button class="tbtn" id="giveUpBtn">Give up</button></div>
     </div>
-    <p class="foot">No letters or numbers in your drawings ✌️</p>
   </section>
 
 </div>
@@ -279,7 +283,7 @@ function setupConn(c){
 function partnerLeft(){
   if(phase==='left') return;
   phase='left'; clearInterval(timerId); clearTimeout(nextTimer);
-  openModal(`<h2>${esc(partnerName)} left 😢</h2><p style="color:var(--muted)">The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`);
+  openModal(`<h2>${esc(partnerName)} left</h2><p style="color:var(--muted)">The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`);
 }
 
 function onMsg(m){
@@ -446,7 +450,7 @@ function render(){
   const st=$('#status');
   if(phase==='draw') st.innerHTML=`Draw <span class="word">${esc(myWord[0].toUpperCase())}</span> + <span class="word">${esc(myWord[1].toUpperCase())}</span><small>One clue per box. Tap Done when finished</small>`;
   else if(phase==='waitdraw') st.innerHTML=`<span class="dots">Waiting for ${esc(partnerName)} to finish drawing</span>`;
-  else if(phase==='guess') st.innerHTML = myFin ? (iSolved?'You got it! 🎉':'You gave up') + `<small>${theirSolved?esc(partnerName)+' got yours too':'<span class="dots">'+esc(partnerName)+' is still guessing</span>'}</small>` : `What's ${esc(partnerName)}'s word?<small>${theirSolved?esc(partnerName)+' already guessed yours!':'Your word: '+esc(myWord.join('').toUpperCase())}</small>`;
+  else if(phase==='guess') st.innerHTML = myFin ? (iSolved?'You got it!':'You gave up') + `<small>${theirSolved?esc(partnerName)+' got yours too':'<span class="dots">'+esc(partnerName)+' is still guessing</span>'}</small>` : `What's ${esc(partnerName)}'s word?<small>${theirSolved?esc(partnerName)+' already guessed yours!':'Your word: '+esc(myWord.join('').toUpperCase())}</small>`;
   else if(phase==='result') st.innerHTML='Round over';
   $('#tools').hidden = phase!=='draw';
   $('#guessArea').hidden = phase!=='guess' && phase!=='result';
@@ -490,7 +494,7 @@ window.addEventListener('beforeunload',()=>{ if(peer) peer.destroy(); });
 buildTools();
 try{ const n=localStorage.getItem('dd-name'); if(n) $('#name').value=n; }catch(e){}
 const roomParam=new URLSearchParams(location.search).get('room');
-if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join ✌️',4000); }
+if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join',4000); }
 </script>
 </body>
 </html>

@@ -4,67 +4,238 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duel Games</title>
+<meta name="description" content="Live 2-player browser games to play over a video call. Free, no account, works on a phone.">
+<meta name="theme-color" content="#f8f4ec">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbf7ff;--card:#fff;--ink:#2b2d42;--muted:#8a8da3;--line:#ece4f7;--shadow:0 6px 24px rgba(131,56,236,.12)}
+:root{
+  --bg:#f8f4ec;--ink:#1c1a17;--muted:#6f685d;--tile:#d9d1c3;--accent:#ef5b3a;--gold:#f4b73f;
+  --card:#fffdf8;--line:#ece4d6;--foot:#f1ede4;--footline:#e6dfd1;--tilebg:rgba(255,255,255,.35);
+}
+[data-theme="dark"]{
+  --bg:#131315;--ink:#f3efe7;--muted:#a19b90;--tile:#2d2c31;--card:#1d1d21;--line:#2d2c31;--foot:#18181b;--footline:#26252a;--tilebg:rgba(255,255,255,.02);color-scheme:dark;
+}
+[data-theme="dark"] .two{background:#2a1f45;color:#e8dcff}
+[data-theme="dark"] .two .art .fr{background:#3a2b5e}
+[data-theme="dark"] .card{box-shadow:0 10px 24px rgba(0,0,0,.45)}
+[data-theme="dark"] .step b{background:#f3efe7;color:#131315}
+[data-theme="dark"] footer a{color:#ff8a66}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:"Fredoka",system-ui,sans-serif;min-height:100vh}
-.wrap{max-width:640px;margin:0 auto;padding:32px 16px}
-h1{font-size:2.6rem;text-align:center;margin:0 0 4px}
-h1 span{color:#8338ec}
-.sub{text-align:center;color:var(--muted);margin:0 0 28px}
-.games{display:grid;gap:16px}
-a.game{display:flex;gap:16px;align-items:center;background:var(--card);border-radius:22px;padding:20px;box-shadow:var(--shadow);text-decoration:none;color:inherit;border:2px solid transparent;transition:transform .12s,border-color .12s}
-a.game:hover{transform:translateY(-2px);border-color:var(--line)}
-.ico{font-size:2.6rem;width:72px;height:72px;border-radius:18px;display:grid;place-items:center;flex:none}
-.game h2{margin:0 0 4px;font-size:1.4rem}
-.game p{margin:0;color:var(--muted)}
-.how{margin-top:28px;background:var(--card);border-radius:22px;padding:18px 20px;box-shadow:var(--shadow)}
-.how h3{margin:0 0 8px}
-.how ol{margin:0;padding-left:20px;color:var(--muted);line-height:1.7}
+body{background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+.bgtiles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bgtiles span{position:absolute;display:grid;place-items:center;border:3px solid var(--tile);color:var(--tile);border-radius:12px;font-weight:800;background:var(--tilebg);animation:float var(--d,9s) ease-in-out infinite alternate}
+.bgtiles span.hot{background:var(--gold);border-color:var(--gold);color:#5a3d00;opacity:.85}
+@keyframes float{from{transform:translateY(0) rotate(var(--r,0deg))}to{transform:translateY(-14px) rotate(calc(var(--r,0deg) + 6deg))}}
+@media (prefers-reduced-motion:reduce){.bgtiles span{animation:none}}
+main{position:relative;z-index:1;width:100%;max-width:1180px;margin:0 auto;padding:44px 16px 56px;flex:1}
+header{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:38px;text-align:center}
+.logo{display:flex;align-items:center;gap:14px}
+.mark{width:72px;height:72px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.16))}
+.topbar{position:absolute;top:14px;right:16px;z-index:3}
+.theme-toggle{width:42px;height:42px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.theme-toggle .i-moon{display:none}
+[data-theme="dark"] .theme-toggle .i-sun{display:none}
+[data-theme="dark"] .theme-toggle .i-moon{display:block}
+.gi{position:absolute;top:14px;left:14px;width:40px;height:40px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.logo h1{margin:0;font-size:clamp(2.6rem,8vw,4.4rem);font-weight:800;letter-spacing:-.03em;line-height:1}
+.logo h1 span{color:var(--accent)}
+.tag{margin:0;color:var(--muted);font-size:1.05rem;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+@media (max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.grid{grid-template-columns:1fr;gap:16px}main{padding-top:30px}}
+.card{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:178px;border-radius:16px;overflow:hidden;text-decoration:none;padding:26px 18px 58px;box-shadow:0 10px 24px rgba(28,26,23,.12);transition:transform .15s ease,box-shadow .15s ease;isolation:isolate}
+.card:hover,.card:focus-visible{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 16px 30px rgba(28,26,23,.18)}
+.card:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.card h2{margin:0;font-size:clamp(1.8rem,3.2vw,2.35rem);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.card p{margin:6px 0 0;font-size:.95rem;font-weight:500;opacity:.8}
+.art{position:absolute;left:0;right:0;bottom:0;height:52px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;z-index:-1}
+.play{position:absolute;top:12px;right:12px;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.16);opacity:0;transition:opacity .15s}
+.card:hover .play,.card:focus-visible .play{opacity:1}
+
+.doodle{background:#ff5f7e;color:#fff}
+.doodle .art svg{width:100%;height:52px}
+
+.bingo{background:#17213f;color:#fff}
+.bingo .art{gap:5px;padding-bottom:12px;height:auto}
+.bingo .art i{width:18px;height:18px;border-radius:4px;background:#2c3a66;display:block}
+.bingo .art i.x{background:#ff6b8b}
+.bingo .art i.l{background:#ffd166}
+
+.act{background:#0f3d2e;color:#eafff4}
+.act h2{color:#5ef0b0}
+.act .art{height:70px}
+.act .art .spot{position:absolute;bottom:0;left:50%;width:230px;height:70px;transform:translateX(-50%);background:radial-gradient(ellipse at bottom,rgba(255,240,170,.45),transparent 70%)}
+.act .art svg{position:relative;height:56px}
+
+.number{background:#f6b335;color:#2a1a00}
+.number .art{gap:7px;padding-bottom:12px;height:auto;align-items:center}
+.number .art b{width:30px;height:36px;border-radius:7px;background:#fff6e0;display:grid;place-items:center;font-size:1.2rem;font-weight:800;box-shadow:0 3px 0 #c98a10}
+.number .art em{font-style:normal;font-size:.95rem;margin-left:6px;font-weight:700;letter-spacing:.05em}
+
+.two{background:#f0e8ff;color:#3b1d6e}
+.two .art{gap:14px;padding-bottom:10px;height:auto;align-items:center}
+.two .art .fr{width:58px;height:40px;border-radius:7px;background:#fff;border:3px solid #9b5de5;display:grid;place-items:center}
+.two .art .pl{font-weight:800;font-size:1.3rem;color:#9b5de5}
+
+.quiz{background:#0b0b0d;color:#fff}
+.quiz .art{gap:8px;padding-bottom:12px;height:auto}
+.quiz .art span{min-width:44px;padding:5px 8px;border-radius:8px;background:#26262c;font-weight:700;font-size:.85rem}
+.quiz .art span.ok{background:#22b573}
+.quiz h2 span{color:#36c5f0}
+
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+@media (max-width:640px){.how{grid-template-columns:1fr}}
+.step{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start}
+.step b{flex:none;width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800}
+.step div{font-weight:500;color:var(--muted);line-height:1.35}
+.step strong{color:var(--ink);display:block;font-weight:700}
+
+footer{position:relative;z-index:1;background:var(--foot);border-top:1px solid var(--footline)}
+footer .in{max-width:1180px;margin:0 auto;padding:28px 16px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+footer strong{font-weight:700}
+footer span{color:var(--muted)}
+footer a{color:#b4431f;text-decoration:none;font-weight:600}
+footer a:hover{text-decoration:underline}
+
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+@keyframes cellpop{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+@keyframes flip{0%,70%,100%{transform:rotateX(0)}80%{transform:rotateX(90deg)}90%{transform:rotateX(0)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,181,115,.6)}50%{box-shadow:0 0 0 6px rgba(34,181,115,0)}}
+@keyframes spot{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(6deg)}}
+header{animation:rise .5s ease both}
+.card{animation:rise .55s cubic-bezier(.2,.8,.2,1) backwards}
+.grid .card:nth-child(2){animation-delay:.07s}.grid .card:nth-child(3){animation-delay:.14s}
+.grid .card:nth-child(4){animation-delay:.21s}.grid .card:nth-child(5){animation-delay:.28s}.grid .card:nth-child(6){animation-delay:.35s}
+.step{animation:rise .5s ease backwards;animation-delay:.45s}
+.mark{transition:transform .2s}
+.logo:hover .mark{animation:wobble .6s ease}
+.gi{transition:transform .2s ease}
+.card:hover .gi{transform:rotate(-8deg) scale(1.08)}
+.doodle .art path{stroke-dasharray:600;animation:draw 2.4s ease-out both .4s}
+.card.doodle:hover .art path{animation:draw 1.2s ease-out both}
+.bingo .art i.x,.bingo .art i.l{animation:cellpop 2.8s ease-in-out infinite}
+.bingo .art i:nth-child(odd){animation-delay:.3s}
+.number .art b{animation:flip 3.6s ease-in-out infinite}
+.number .art b:nth-child(2){animation-delay:.15s}.number .art b:nth-child(3){animation-delay:.3s}.number .art b:nth-child(4){animation-delay:.45s}
+.act .art svg{transform-origin:bottom center;animation:sway 3s ease-in-out infinite}
+.act .art .spot{animation:spot 3s ease-in-out infinite}
+.two .art .fr{transition:transform .25s ease}
+.card.two:hover .art .fr:nth-child(1){transform:rotate(-6deg)}
+.card.two:hover .art .fr:nth-child(3){transform:rotate(6deg)}
+.quiz .art span.ok{animation:pulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Duel <span>Games</span></h1>
-  <p class="sub">Live 2-player games to play over a video call</p>
-  <div class="games">
-    <a class="game" href="doodle.html">
-      <div class="ico" style="background:#ffe3ea">🎨</div>
-      <div><h2>Doodle Duel</h2><p>One draws a secret word, the other guesses before time runs out.</p></div>
+<div class="bgtiles" id="bgtiles" aria-hidden="true"></div>
+
+<main>
+  <div class="topbar" id="themeSlot"></div>
+  <header>
+    <div class="logo"><img class="mark" src="icons/logo.svg" alt="" width="72" height="72"><h1>duel<span>.games</span></h1></div>
+    <p class="tag">Quick 2-player games for your next video call</p>
+  </header>
+
+  <div class="grid">
+    <a class="card doodle" href="doodle.html">
+      <img class="gi" src="icons/doodle.svg" alt="">
+      <span class="play">Play →</span>
+      <h2>Doodle Duel</h2>
+      <p>one draws, one guesses, clock is ticking</p>
+      <div class="art"><svg viewBox="0 0 400 52" preserveAspectRatio="none"><path d="M-5 38 C 30 8, 55 50, 90 28 S 150 6, 180 34 S 240 52, 270 22 S 330 4, 360 30 S 395 44, 410 26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/><path d="M-5 46 C 40 30, 80 52, 130 40 S 220 26, 260 44 S 350 52, 410 40" fill="none" stroke="#ffd166" stroke-width="4" stroke-linecap="round" opacity=".9"/></svg></div>
     </a>
-    <a class="game" href="bingo.html">
-      <div class="ico" style="background:#e3ecff">🎯</div>
-      <div><h2>Bingo Duel</h2><p>Fill a secret 5×5 grid, take turns calling numbers. First to 5 lines wins.</p></div>
+
+    <a class="card bingo" href="bingo.html">
+      <img class="gi" src="icons/bingo.svg" alt="">
+      <span class="play">Play →</span>
+      <h2>Bingo Duel</h2>
+      <p>secret grids, called numbers, five lines</p>
+      <div class="art" id="bingoArt"></div>
     </a>
-    <a class="game" href="charades.html">
-      <div class="ico" style="background:#dcf5ec">🎭</div>
-      <div><h2>Act It Out</h2><p>Get a secret word, act it on video. No talking! The other player guesses.</p></div>
+
+    <a class="card act" href="charades.html">
+      <img class="gi" src="icons/act.svg" alt="">
+      <span class="play">Play →</span>
+      <h2>Act It Out</h2>
+      <p>no talking, just your camera</p>
+      <div class="art"><div class="spot"></div>
+        <svg viewBox="0 0 120 56"><g fill="none" stroke="#eafff4" stroke-width="4" stroke-linecap="round"><circle cx="40" cy="12" r="7"/><path d="M40 19 V36 M40 24 L26 14 M40 24 L54 30 M40 36 L30 54 M40 36 L50 54"/><circle cx="84" cy="12" r="7"/><path d="M84 19 V36 M84 25 L72 30 M84 25 L98 30 M84 36 L76 54 M84 36 L92 54"/></g><text x="98" y="12" font-size="13" font-weight="800" fill="#5ef0b0">?</text></svg>
+      </div>
     </a>
-    <a class="game" href="number.html">
-      <div class="ico" style="background:#fff0d6">🔢</div>
-      <div><h2>Number Duel</h2><p>Set a secret 3 or 4-digit number. Use the clues to crack theirs first.</p></div>
+
+    <a class="card number" href="number.html">
+      <img class="gi" src="icons/number.svg" alt="">
+      <span class="play">Play →</span>
+      <h2>Number Duel</h2>
+      <p>crack their secret code first</p>
+      <div class="art"><b>4</b><b>7</b><b>1</b><b>9</b><em>🟢2 🟡1</em></div>
     </a>
-    <a class="game" href="twoclues.html">
-      <div class="ico" style="background:#efe4ff">✌️</div>
-      <div><h2>Two Clues</h2><p>Draw two clues to your secret word at the same time, then guess each other's.</p></div>
+
+    <a class="card two" href="twoclues.html">
+      <img class="gi" src="icons/two.svg" alt="">
+      <span class="play">Play →</span>
+      <h2>Two Clues</h2>
+      <p>two drawings, one word</p>
+      <div class="art">
+        <div class="fr"><svg width="34" height="26" viewBox="0 0 34 26"><circle cx="17" cy="13" r="7" fill="#ffd166"/><g stroke="#f4a300" stroke-width="2.5" stroke-linecap="round"><path d="M17 1v3M17 22v3M3 13h3M28 13h3M7 3l2 2M25 21l2 2M27 3l-2 2M9 21l-2 2"/></g></svg></div>
+        <span class="pl">+</span>
+        <div class="fr"><svg width="34" height="26" viewBox="0 0 34 26"><g fill="#ff5f7e"><circle cx="17" cy="7" r="4.5"/><circle cx="10" cy="12" r="4.5"/><circle cx="24" cy="12" r="4.5"/><circle cx="13" cy="18" r="4.5"/><circle cx="21" cy="18" r="4.5"/></g><circle cx="17" cy="13" r="3.5" fill="#ffd166"/></svg></div>
+        <span class="pl">=</span>
+        <div class="fr"><span style="font-weight:800;color:#9b5de5;font-size:1.2rem">?</span></div>
+      </div>
     </a>
-    <a class="game" href="quiz.html">
-      <div class="ico" style="background:#dff4fb">🧠</div>
-      <div><h2>Quiz Duel</h2><p>Thousands of 4-option trivia questions. Fastest right answer scores most.</p></div>
+
+    <a class="card quiz" href="quiz.html">
+      <img class="gi" src="icons/quiz.svg" alt="">
+      <span class="play">Play →</span>
+      <h2>Quiz <span>Duel</span></h2>
+      <p>four options, fifteen seconds</p>
+      <div class="art"><span>A</span><span class="ok">B ✓</span><span>C</span><span>D</span></div>
     </a>
   </div>
-  <div class="how">
-    <h3>How to start</h3>
-    <ol>
-      <li>Pick a game and tap <b>Create a room</b>.</li>
-      <li>Send the 4-letter code or invite link to the other player.</li>
-      <li>They tap <b>Join</b> and the game begins.</li>
-    </ol>
+
+  <section class="how" aria-label="How to start">
+    <div class="step"><b>1</b><div><strong>Pick a game</strong>Then tap Create a room</div></div>
+    <div class="step"><b>2</b><div><strong>Share the code</strong>Send the 4 letters or the invite link</div></div>
+    <div class="step"><b>3</b><div><strong>Play live</strong>Keep the video call on and talk it out</div></div>
+  </section>
+</main>
+
+<footer>
+  <div class="in">
+    <strong>Free. No account. Works on a phone.</strong>
+    <span>Open source on <a href="https://github.com/Sharan-Kumar-R/duel-games">GitHub</a></span>
   </div>
-</div>
+</footer>
+
+<script>
+(function(){
+  const art=document.getElementById('bingoArt');
+  const marks={0:'x',2:'x',6:'l',7:'l',8:'l',9:'l',10:'l',12:'x'};
+  for(let i=0;i<14;i++){ const el=document.createElement('i'); if(marks[i]) el.className=marks[i]; art.appendChild(el); }
+
+  const box=document.getElementById('bgtiles');
+  const glyphs=['?','7','B','A','✎','?','4','✓','?','9','O','?'];
+  let seed=7;
+  const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  const count=window.innerWidth<640?14:26;
+  for(let i=0;i<count;i++){
+    const s=document.createElement('span');
+    const size=26+Math.round(rnd()*34);
+    s.textContent=glyphs[i%glyphs.length];
+    s.style.cssText=`left:${(rnd()*100).toFixed(1)}%;top:${(rnd()*100).toFixed(1)}%;width:${size}px;height:${size}px;font-size:${Math.round(size*.5)}px;--r:${Math.round(rnd()*40-20)}deg;--d:${(6+rnd()*6).toFixed(1)}s;animation-delay:-${(rnd()*6).toFixed(1)}s`;
+    if(i%9===4) s.className='hot';
+    box.appendChild(s);
+  }
+})();
+</script>
 </body>
 </html>

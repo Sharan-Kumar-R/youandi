@@ -79,17 +79,22 @@ label{display:block;font-weight:500;margin-bottom:6px}
 .modal .card{max-width:420px;width:100%;text-align:center;margin:0}
 .foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:10px}
 </style>
+<meta name="theme-color" content="#f8f4ec">
+<link rel="icon" href="icons/quiz.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <div class="wrap">
 
   <section id="lobby" class="screen">
     <a href="./" class="back">&larr; All games</a>
+    <img class="gicon" src="icons/quiz.svg" alt="" width="72" height="72">
     <h1>Quiz <span>Duel</span></h1>
-    <p class="sub">Same question, four options. Fastest right answer wins 🧠</p>
+    <p class="sub">Same question, four options. Faster correct answers score more.</p>
     <div class="card">
       <label for="name">Your name</label>
-      <input id="name" class="inp" maxlength="16" placeholder="e.g. Sunshine">
+      <input id="name" class="inp" maxlength="16" placeholder="Your name">
     </div>
     <div class="card">
       <button id="createBtn" class="btn" style="width:100%">Create a room</button>
@@ -253,7 +258,7 @@ function setupConn(c){
 function partnerLeft(){
   if(phase==='left') return;
   phase='left'; clearInterval(timerId); clearTimeout(nextTimer);
-  $('#modalCard').innerHTML=`<h2>${esc(partnerName)} left 😢</h2><p style="color:var(--muted)">The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`;
+  $('#modalCard').innerHTML=`<h2>${esc(partnerName)} left</h2><p style="color:var(--muted)">The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`;
   $('#modal').hidden=false;
 }
 
@@ -399,7 +404,7 @@ function reveal(i, a){
   scores[me]+=pm; scores[other]+=pt;
   renderOpts(); renderScores();
   const mine=a[me];
-  $('#msg').innerHTML = !mine ? `⏰ Too slow! It was <b>${esc(q.ans)}</b>` : pm ? `✅ Correct! +${pm}` : `❌ Nope, it was <b>${esc(q.ans)}</b>`;
+  $('#msg').innerHTML = !mine ? `Too slow! It was <b>${esc(q.ans)}</b>` : pm ? `✅ Correct! +${pm}` : `❌ Nope, it was <b>${esc(q.ans)}</b>`;
   $('#meSt').textContent = pm?`+${pm}`:''; $('#themSt').textContent = pt?`+${pt}`:'';
   if(me==='host'){
     nextTimer=setTimeout(()=>{
@@ -443,7 +448,7 @@ function showFinal(){
   phase='final'; clearInterval(timerId);
   const right=w=>answers.filter((a,i)=>a[w]&&a[w].c===qs[i].ans).length;
   const s1=scores[me], s2=scores[other];
-  const title = s1===s2 ? "It's a tie! 🤝" : s1>s2 ? 'You win! 🏆' : `${esc(partnerName)} wins! 🏆`;
+  const title = s1===s2 ? "It's a tie!" : s1>s2 ? 'You win!' : `${esc(partnerName)} wins!`;
   $('#finalCard').innerHTML=`<h2>${title}</h2>
     <div class="big"><div><small>You</small><b>${s1}</b><small>${right(me)}/${qs.length} correct</small></div><div><small>${esc(partnerName)}</small><b>${s2}</b><small>${right(other)}/${qs.length} correct</small></div></div>
     ${me==='host'?'<button class="btn" id="againBtn" style="width:100%">Play again</button>':`<p class="dots" style="color:var(--muted)">Waiting for ${esc(partnerName)} to start the next quiz</p>`}`;
@@ -465,7 +470,7 @@ window.addEventListener('beforeunload',()=>{ if(peer) peer.destroy(); });
 
 try{ const n=localStorage.getItem('dd-name'); if(n) $('#name').value=n; }catch(e){}
 const roomParam=new URLSearchParams(location.search).get('room');
-if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join 🧠',4000); }
+if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join',4000); }
 </script>
 </body>
 </html>

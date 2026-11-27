@@ -78,17 +78,22 @@ label{display:block;font-weight:500;margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:10;max-width:90vw;text-align:center}
 .foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:8px}
 </style>
+<meta name="theme-color" content="#f8f4ec">
+<link rel="icon" href="icons/bingo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <div class="wrap">
 
   <section id="lobby" class="screen">
     <a href="./" class="back">&larr; All games</a>
+    <img class="gicon" src="icons/bingo.svg" alt="" width="72" height="72">
     <h1>Bingo <span>Duel</span></h1>
-    <p class="sub">Fill your grid. Call numbers. First to B-I-N-G-O wins 🎯</p>
+    <p class="sub">Fill a 5×5 grid and call numbers in turn. First to five lines wins.</p>
     <div class="card">
       <label for="name">Your name</label>
-      <input id="name" class="inp" maxlength="16" placeholder="e.g. Sunshine">
+      <input id="name" class="inp" maxlength="16" placeholder="Your name">
     </div>
     <div class="card">
       <button id="createBtn" class="btn" style="width:100%">Create a room</button>
@@ -118,12 +123,11 @@ label{display:block;font-weight:500;margin-bottom:6px}
     <div class="status" id="status"></div>
     <div class="grid" id="grid"></div>
     <div class="actions" id="setupActions">
-      <button class="btn ghost" id="shuffleBtn">🔀 Shuffle</button>
+      <button class="btn ghost" id="shuffleBtn">Shuffle</button>
       <button class="btn ghost" id="resetBtn">Clear</button>
       <button class="btn" id="readyBtn" disabled>Ready</button>
     </div>
     <div class="calls" id="calls"><span class="lbl">Called numbers</span></div>
-    <p class="foot">Stay on your video call and have fun 🎯</p>
   </section>
 
 </div>
@@ -204,7 +208,7 @@ function setupConn(c){
 function partnerLeft(){
   if(phase==='left') return;
   phase='left';
-  openModal(`<h2>${esc(partnerName)} left 😢</h2><p style="color:var(--muted)">The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`);
+  openModal(`<h2>${esc(partnerName)} left</h2><p style="color:var(--muted)">The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`);
 }
 
 function onMsg(m){
@@ -302,7 +306,7 @@ function checkResolve(seq){
 
 function renderResult(){
   if(phase!=='over') return;
-  const title = result==='draw' ? "It's a tie! 🤝" : result===me ? 'BINGO! You win 🎉' : `${esc(partnerName)} wins! 🏆`;
+  const title = result==='draw' ? "It's a tie!" : result===me ? 'BINGO! You win' : `${esc(partnerName)} wins!`;
   let mini='<p class="dots" style="color:var(--muted)">Loading their board</p>';
   if(theirBoard){
     const lc=countLines(theirBoard).cells;
@@ -333,11 +337,11 @@ function render(last){
   if(phase==='setup'){
     if(meReady) st.innerHTML=themReady?'Starting...':`<span class="dots">Waiting for ${esc(partnerName)}</span><small>Tap Ready again to edit your grid</small>`;
     else if(nextNum<=25) st.innerHTML=`Tap a square to place <b style="color:var(--accent)">${nextNum}</b><small>or hit Shuffle to fill randomly${themReady?' · '+esc(partnerName)+' is ready':''}</small>`;
-    else st.innerHTML=`Grid ready! Tap <b>Ready</b><small>${themReady?esc(partnerName)+' is ready':'Keep it secret 🤫'}</small>`;
+    else st.innerHTML=`Grid ready! Tap <b>Ready</b><small>${themReady?esc(partnerName)+' is ready':'Keep it secret'}</small>`;
   } else if(phase==='play'){
     st.innerHTML = turn===me ? 'Your turn! Tap a number to call it' : `<span class="dots">${esc(partnerName)} is choosing</span>`;
   } else if(phase==='over'){
-    st.innerHTML = result==='draw' ? "It's a tie!" : result===me ? 'You won! 🎉' : `${esc(partnerName)} won`;
+    st.innerHTML = result==='draw' ? "It's a tie!" : result===me ? 'You won!' : `${esc(partnerName)} won`;
   }
 
   const g=$('#grid');
@@ -376,7 +380,7 @@ window.addEventListener('beforeunload',()=>{ if(peer) peer.destroy(); });
 
 try{ const n=localStorage.getItem('dd-name'); if(n) $('#name').value=n; }catch(e){}
 const roomParam=new URLSearchParams(location.search).get('room');
-if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join 🎯',4000); }
+if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join',4000); }
 </script>
 </body>
 </html>

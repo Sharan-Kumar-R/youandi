@@ -71,17 +71,22 @@ label{display:block;font-weight:500;margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:10;max-width:90vw;text-align:center}
 .foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:8px}
 </style>
+<meta name="theme-color" content="#f8f4ec">
+<link rel="icon" href="icons/act.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <div class="wrap">
 
   <section id="lobby" class="screen">
     <a href="./" class="back">&larr; All games</a>
+    <img class="gicon" src="icons/act.svg" alt="" width="72" height="72">
     <h1>Act <span>It Out</span></h1>
-    <p class="sub">Act the secret word on camera. No talking! 🎭</p>
+    <p class="sub">Act out the word on camera. The other player guesses.</p>
     <div class="card">
       <label for="name">Your name</label>
-      <input id="name" class="inp" maxlength="16" placeholder="e.g. Sunshine">
+      <input id="name" class="inp" maxlength="16" placeholder="Your name">
     </div>
     <div class="card">
       <button id="createBtn" class="btn" style="width:100%">Create a room</button>
@@ -118,7 +123,6 @@ label{display:block;font-weight:500;margin-bottom:6px}
       <input id="guess" class="inp" placeholder="Type your guess..." autocomplete="off" disabled>
       <button id="guessBtn" class="btn" disabled>Guess</button>
     </div>
-    <p class="foot">Keep your camera on and act it out 🎭</p>
   </section>
 
 </div>
@@ -209,7 +213,7 @@ function setupConn(c){
 function partnerLeft(){
   if(phase==='left') return;
   phase='left'; clearInterval(timerId); clearTimeout(turnTimeout);
-  setStage(`<h2>${esc(partnerName)} left 😢</h2><p>The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`);
+  setStage(`<h2>${esc(partnerName)} left</h2><p>The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`);
   show('game');
 }
 
@@ -218,7 +222,7 @@ function onMsg(m){
     case 'hello':
       partnerName=m.name||'Player 2';
       show('game'); updateScores();
-      addFeed(`${partnerName} joined. Lights, camera, action!`,'sys');
+      addFeed(`${partnerName} joined.`,'sys');
       if(me==='host'){ const st={t:'turn',actor:'host',round:1}; send(st); beginTurn(st.actor,st.round); }
       break;
     case 'turn': beginTurn(m.actor,m.round); break;
@@ -244,10 +248,10 @@ function beginTurn(a,r){
     const opts=[], seen=new Set();
     for(const it of deck.pool(3)){ const [c,w]=it.split('|'); if(seen.has(c)) continue; seen.add(c); opts.push({c,w}); if(opts.length===3) break; }
     deck.mark(...opts.map(o=>o.c+'|'+o.w));
-    setStage(`<h2>Your turn to act 🎭</h2><p>Pick one. Only you can see these.</p><div class="choices">${opts.map((o,i)=>`<button class="btn" data-i="${i}"><span>${esc(o.w)}</span><small>${esc(o.c)}</small></button>`).join('')}</div>`);
+    setStage(`<h2>Your turn to act</h2><p>Pick one. Only you can see these.</p><div class="choices">${opts.map((o,i)=>`<button class="btn" data-i="${i}"><span>${esc(o.w)}</span><small>${esc(o.c)}</small></button>`).join('')}</div>`);
     $('#stage').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ const o=opts[+b.dataset.i]; pickWord(o.w,o.c); });
   } else {
-    setStage(`<h2>Get ready to guess 🤔</h2><p class="dots">${esc(partnerName)} is picking something to act</p>`);
+    setStage(`<h2>Get ready to guess</h2><p class="dots">${esc(partnerName)} is picking something to act</p>`);
   }
 }
 
@@ -267,7 +271,7 @@ function pickWord(w,c){
 }
 
 function renderActorStage(){
-  setStage(`<span class="cat">${esc(cat)}</span><div class="secret">${esc(word)}</div><p>Act it out on camera. No words, no lip-syncing!</p><div class="actbtns"><button class="btn good" id="gotBtn">✅ Got it!</button><button class="btn ghost" id="skipBtn">Skip</button></div><p style="font-size:.85rem">Tap <b>Got it!</b> if ${esc(partnerName)} says it out loud</p>`);
+  setStage(`<span class="cat">${esc(cat)}</span><div class="secret">${esc(word)}</div><p>Act it out on camera. No words, no lip-syncing!</p><div class="actbtns"><button class="btn good" id="gotBtn">Got it</button><button class="btn ghost" id="skipBtn">Skip</button></div><p style="font-size:.85rem">Tap <b>Got it</b> if ${esc(partnerName)} says it out loud</p>`);
   $('#gotBtn').onclick=()=>endRound(true);
   $('#skipBtn').onclick=()=>endRound(false);
 }
@@ -310,11 +314,11 @@ function handleEnd(m){
   const iActed=m.actor===me;
   let title, line;
   if(m.guessed){
-    title=iActed?`${esc(partnerName)} got it! 🎉`:'You got it! 🎉';
+    title=iActed?`${esc(partnerName)} got it!`:'You got it!';
     line=iActed?`+${m.ap} for you, +${m.gp} for ${esc(partnerName)}`:`+${m.gp} for you, +${m.ap} for ${esc(partnerName)}`;
     addFeed(`${iActed?partnerName:'You'} guessed "${m.word}"!`,'ok');
   } else {
-    title="Time's up! ⏰"; line='No points this round';
+    title="Time's up!"; line='No points this round';
     addFeed(`It was "${m.word}"`,'sys');
   }
   setStage(`<h2>${title}</h2><span class="cat">${esc(m.cat)}</span><div class="big">${esc(m.word)}</div><p>${line}</p><p class="dots">Next round</p>`);
@@ -355,7 +359,7 @@ window.addEventListener('beforeunload',()=>{ if(peer) peer.destroy(); });
 
 try{ const n=localStorage.getItem('dd-name'); if(n) $('#name').value=n; }catch(e){}
 const roomParam=new URLSearchParams(location.search).get('room');
-if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join 🎭',4000); }
+if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join',4000); }
 </script>
 </body>
 </html>
