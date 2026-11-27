@@ -34,6 +34,17 @@ Charades over video. The actor sees a secret word and acts it on camera, no talk
 - Guess by typing, or say it out loud and the actor taps **Got it!**
 - Roles swap every round
 
+### 🔢 Number Duel
+A code-breaking game (Bulls & Cows style).
+
+- The room creator picks **3 or 4 digits**
+- Each player sets a secret number with no repeated digits
+- Take turns guessing the other player's number. After each guess you get clues:
+  - 🟢 right digit in the right spot
+  - 🟡 right digit in the wrong spot
+- First to crack the number wins. If the first player cracks it, the second player gets one last guess to tie
+- On-screen keypad, plus a 0–9 notes row to mark digits as ruled out or confirmed
+
 ## How to play
 
 1. Open the site and pick a game.
@@ -54,9 +65,10 @@ Each game is a single self-contained HTML file with no build step and no backend
 | `doodle.html` | Doodle Duel |
 | `bingo.html` | Bingo Duel |
 | `charades.html` | Act It Out |
+| `number.html` | Number Duel |
 
 - **Peer-to-peer:** the two browsers connect directly over WebRTC using [PeerJS](https://peerjs.com/). The free PeerJS cloud server is used only to set up the connection; game data goes directly between players.
-- **One player runs each round:** the drawer or actor's browser runs the timer, checks guesses and keeps score, then syncs the state to the other player. In Bingo, both sides check their own lines after every call and agree on the winner.
+- **One player runs each round:** the drawer or actor's browser runs the timer, checks guesses and keeps score, then syncs the state to the other player. In Bingo, both sides check their own lines after every call and agree on the winner. In Number Duel, each player's secret never leaves their browser until the game ends; their own browser scores the other player's guesses.
 - **Resolution independent drawing:** stroke coordinates are sent normalized (0–1), so drawings look the same on any screen size.
 
 ## Run locally

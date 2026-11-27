@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Number Duel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#fff8ec;--card:#ffffff;--ink:#2b2d42;--muted:#8a8da3;--line:#f3e2c4;
+  --accent:#f08a00;--accent-2:#4f7cff;--good:#22b573;--warn:#f5b700;--bad:#ef476f;
+  --shadow:0 6px 24px rgba(240,138,0,.15);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Fredoka",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:2.4rem;margin:8px 0 4px;text-align:center}
+h1 span{color:var(--accent)}
+.sub{text-align:center;color:var(--muted);margin:0 0 24px}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-weight:500;margin-bottom:4px}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+label{display:block;font-weight:500;margin-bottom:6px}
+.inp{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;outline:none;font-size:1rem}
+.inp:focus{border-color:var(--accent)}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:1rem;transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center}
+.row .inp{flex:1}
+.or{text-align:center;color:var(--muted);margin:14px 0}
+.code{font-size:3rem;font-weight:700;letter-spacing:.3em;text-align:center;color:var(--accent);margin:8px 0}
+.center{text-align:center}
+.dots::after{content:"";animation:dots 1.4s infinite}
+@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+.top{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+.pl{flex:1;background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow);min-width:0}
+.pl.turn{outline:3px solid var(--accent)}
+.pl .nm{display:flex;justify-content:space-between;gap:6px;font-size:.85rem;color:var(--muted)}
+.pl .nm span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl b{font-size:1.1rem}
+.status{text-align:center;font-size:1.15rem;font-weight:600;min-height:1.8rem;margin:6px 0 10px}
+.status small{display:block;font-weight:400;color:var(--muted);font-size:.85rem}
+.mode{display:flex;justify-content:center;gap:8px;margin-bottom:10px}
+.mode button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 14px;font-weight:600;cursor:pointer}
+.mode button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mode button:disabled{cursor:default}
+.slots{display:flex;justify-content:center;gap:10px;margin:6px 0 12px}
+.slot{width:56px;height:64px;border-radius:14px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;font-size:2rem;font-weight:700;border:2px solid var(--line)}
+.slot.cur{border-color:var(--accent)}
+.slots.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:0 auto}
+.key{border:0;border-radius:14px;background:var(--card);box-shadow:var(--shadow);padding:12px 0;font-size:1.4rem;font-weight:600;cursor:pointer}
+.key:active{transform:scale(.95)}
+.key.used{opacity:.3}
+.key.go{background:var(--accent);color:#fff}
+.key:disabled{opacity:.35;cursor:not-allowed}
+.notes{display:flex;justify-content:center;gap:4px;margin:14px 0 4px;flex-wrap:wrap}
+.notes button{width:30px;height:34px;border-radius:8px;border:2px solid var(--line);background:#fff;font-weight:600;cursor:pointer;padding:0}
+.notes button.no{background:#eee;color:#bbb;text-decoration:line-through;border-color:#eee}
+.notes button.yes{background:var(--good);color:#fff;border-color:var(--good)}
+.hint{text-align:center;color:var(--muted);font-size:.78rem;margin:0 0 10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.col{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:10px;min-height:120px}
+.col h3{margin:0 0 6px;font-size:.85rem;color:var(--muted);font-weight:500}
+.col h3 b{color:var(--ink)}
+.hist{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow-y:auto}
+.h{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;border-radius:8px;background:#fffaf2}
+.h .g{font-weight:700;letter-spacing:.15em}
+.h .r{font-size:.85rem;white-space:nowrap}
+.h.win{background:#d9f7e8}
+.h .n{color:var(--muted);font-size:.75rem;width:18px}
+.modal{position:fixed;inset:0;background:rgba(43,45,66,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal .card{max-width:420px;width:100%;text-align:center;margin:0}
+.modal h2{margin:0 0 6px;font-size:1.8rem}
+.reveal{display:flex;justify-content:space-around;margin:14px 0}
+.reveal div small{display:block;color:var(--muted)}
+.reveal div b{font-size:1.8rem;letter-spacing:.15em;color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:10;max-width:90vw;text-align:center}
+.foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="lobby" class="screen">
+    <a href="./" class="back">&larr; All games</a>
+    <h1>Number <span>Duel</span></h1>
+    <p class="sub">Set a secret number. Crack theirs first 🔢</p>
+    <div class="card">
+      <label for="name">Your name</label>
+      <input id="name" class="inp" maxlength="16" placeholder="e.g. Sunshine">
+    </div>
+    <div class="card">
+      <button id="createBtn" class="btn" style="width:100%">Create a room</button>
+      <div class="or">or join a friend</div>
+      <div class="row">
+        <input id="joinCode" class="inp" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.2em">
+        <button id="joinBtn" class="btn alt">Join</button>
+      </div>
+    </div>
+    <div class="card" style="color:var(--muted);font-size:.9rem">
+      <b style="color:var(--ink)">How it works</b><br>
+      Each player picks a secret number with no repeated digits. Take turns guessing.
+      🟢 = right digit, right spot. 🟡 = right digit, wrong spot.
+    </div>
+  </section>
+
+  <section id="wait" class="screen" hidden>
+    <h1>Number <span>Duel</span></h1>
+    <div class="card center">
+      <p>Send this code to your friend</p>
+      <div class="code" id="roomCode">----</div>
+      <button id="copyBtn" class="btn ghost">Copy invite link</button>
+      <p class="dots" style="margin-top:18px;color:var(--muted)">Waiting for player 2</p>
+    </div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <div class="top">
+      <div class="pl" id="meBox"><div class="nm"><span id="meName">You</span><span id="meWins">0 wins</span></div><b id="meInfo">-</b></div>
+      <div class="pl" id="themBox"><div class="nm"><span id="themName">Player 2</span><span id="themWins">0 wins</span></div><b id="themInfo">-</b></div>
+    </div>
+    <div class="mode" id="mode">
+      <button data-n="3">3 digits</button>
+      <button data-n="4">4 digits</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="slots" id="slots"></div>
+    <div class="pad" id="pad"></div>
+    <div id="notesWrap" hidden>
+      <div class="notes" id="notes"></div>
+      <p class="hint">Notes: tap a digit to mark it ✗ out or ✓ in</p>
+    </div>
+    <div class="cols" id="cols" hidden>
+      <div class="col"><h3>Your guesses</h3><div class="hist" id="myHist"></div></div>
+      <div class="col"><h3>Their guesses on <b id="mySecret"></b></h3><div class="hist" id="theirHist"></div></div>
+    </div>
+    <p class="foot">Stay on your video call and trash-talk freely 🔢</p>
+  </section>
+
+</div>
+<div class="modal" id="modal" hidden><div class="card" id="modalCard"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const PREFIX = 'doodleduel-num-';
+
+let peer = null, conn = null;
+let me = 'host', other = 'guest';
+let myName = '', partnerName = 'Player 2';
+let wins = {host:0, guest:0};
+let gameNo = 1, digits = 4, turn = 'host', phase = 'idle';
+let entry = '', secret = '', meLocked = false, themLocked = false;
+let myHist = [], theirHist = [], waiting = false;
+let notes = Array(10).fill(0);
+let result = null, theirSecret = null;
+
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id); }
+function toast(msg, ms=2500){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true, ms); }
+function send(m){ if(conn && conn.open) conn.send(m); }
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function code4(){ const a='ABCDEFGHJKMNPQRSTUVWXYZ'; let s=''; for(let i=0;i<4;i++) s+=a[Math.floor(Math.random()*a.length)]; return s; }
+function getName(){ const n=$('#name').value.trim() || (me==='host'?'Player 1':'Player 2'); try{localStorage.setItem('dd-name',n);}catch(e){} return n; }
+
+function createRoom(){
+  me='host'; other='guest'; myName=getName();
+  const code=code4();
+  peer=new Peer(PREFIX+code);
+  peer.on('open',()=>{
+    $('#roomCode').textContent=code;
+    $('#copyBtn').onclick=()=>{
+      const link=location.origin+location.pathname+'?room='+code;
+      if(navigator.share) navigator.share({title:'Number Duel',text:'Join my Number Duel game! Code: '+code,url:link}).catch(()=>{});
+      else navigator.clipboard.writeText(link).then(()=>toast('Link copied!'),()=>toast(link,6000));
+    };
+    show('wait');
+  });
+  peer.on('connection',c=>{ if(conn){ c.on('open',()=>c.close()); return; } setupConn(c); });
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){ peer.destroy(); createRoom(); }
+    else toast('Connection problem: '+e.type);
+  });
+}
+
+function joinRoom(){
+  const code=$('#joinCode').value.trim().toUpperCase();
+  if(code.length!==4){ toast('Enter the 4-letter code'); return; }
+  me='guest'; other='host'; myName=getName();
+  $('#joinBtn').disabled=true; $('#joinBtn').textContent='...';
+  peer=new Peer();
+  peer.on('open',()=>setupConn(peer.connect(PREFIX+code,{reliable:true})));
+  peer.on('error',e=>{
+    $('#joinBtn').disabled=false; $('#joinBtn').textContent='Join';
+    toast(e.type==='peer-unavailable'?'Room not found. Check the code.':'Connection problem: '+e.type);
+  });
+}
+
+function setupConn(c){
+  conn=c;
+  c.on('open',()=>send({t:'hello',name:myName}));
+  c.on('data',onMsg);
+  c.on('close',partnerLeft);
+  c.on('error',partnerLeft);
+}
+
+function partnerLeft(){
+  if(phase==='left') return;
+  phase='left';
+  openModal(`<h2>${esc(partnerName)} left 😢</h2><p style="color:var(--muted)">The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`);
+}
+
+function onMsg(m){
+  switch(m.t){
+    case 'hello':
+      partnerName=m.name||'Player 2';
+      show('game'); newGame(1, 4);
+      break;
+    case 'mode':
+      if(phase!=='setup') return;
+      digits=m.n; entry=''; if(meLocked){ meLocked=false; secret=''; send({t:'unlock'}); toast(`Switched to ${digits} digits. Set your number again.`); }
+      render();
+      break;
+    case 'lock': themLocked=true; render(); if(meLocked) startPlay(); break;
+    case 'unlock': themLocked=false; render(); break;
+    case 'guess': answerGuess(m.g); break;
+    case 'res': gotResult(m); break;
+    case 'secret': theirSecret=m.s; showResult(); break;
+    case 'again': if(phase==='over'){ closeModal(); newGame(gameNo+1, digits); } break;
+  }
+}
+
+function newGame(n, d){
+  gameNo=n; digits=d; turn = gameNo%2===1 ? 'host' : 'guest';
+  phase='setup'; entry=''; secret=''; meLocked=false; themLocked=false;
+  myHist=[]; theirHist=[]; waiting=false; notes=Array(10).fill(0);
+  result=null; theirSecret=null;
+  render();
+}
+
+function setMode(n){
+  if(me!=='host' || phase!=='setup' || meLocked || digits===n) return;
+  digits=n; entry=''; send({t:'mode',n}); render();
+}
+
+function valid(s){ return s.length===digits && new Set(s).size===digits; }
+
+function press(k){
+  if(phase==='setup' && meLocked){
+    if(k==='ok'){ meLocked=false; secret=''; send({t:'unlock'}); render(); }
+    return;
+  }
+  const canType = phase==='setup' || (phase==='play' && turn===me && !waiting);
+  if(!canType) return;
+  if(k==='del'){ entry=entry.slice(0,-1); render(); return; }
+  if(k==='ok'){ submit(); return; }
+  if(entry.length>=digits || entry.includes(k)) return;
+  entry+=k; render();
+}
+
+function shake(){ const s=$('#slots'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); }
+
+function submit(){
+  if(!valid(entry)){ shake(); toast(`Enter ${digits} different digits`); return; }
+  if(phase==='setup'){
+    secret=entry; entry=''; meLocked=true; send({t:'lock'}); render();
+    if(themLocked) startPlay();
+    return;
+  }
+  if(myHist.some(h=>h.g===entry)){ shake(); toast('You already tried that'); return; }
+  waiting=true; send({t:'guess',g:entry}); render();
+}
+
+function startPlay(){
+  if(phase!=='setup') return;
+  phase='play'; entry=''; render();
+  toast(turn===me?'You guess first!':`${partnerName} guesses first`);
+}
+
+function score(g, s){
+  let b=0, c=0;
+  for(let i=0;i<g.length;i++){ if(g[i]===s[i]) b++; else if(s.includes(g[i])) c++; }
+  return {b, c};
+}
+
+function answerGuess(g){
+  if(phase!=='play' || turn!==other) return;
+  const {b,c}=score(g,secret);
+  theirHist.push({g,b,c});
+  send({t:'res',g,b,c});
+  turn=me;
+  render();
+  checkEnd();
+}
+
+function gotResult(m){
+  if(phase!=='play' || !waiting) return;
+  waiting=false; entry='';
+  myHist.push({g:m.g,b:m.b,c:m.c});
+  turn=other;
+  render();
+  if(m.b===digits) toast('Cracked it! 🎉');
+  checkEnd();
+}
+
+function checkEnd(){
+  const meCracked=myHist.some(h=>h.b===digits);
+  const themCracked=theirHist.some(h=>h.b===digits);
+  if(!meCracked && !themCracked) return;
+  if(myHist.length!==theirHist.length){ render(); return; }
+  result = meCracked&&themCracked ? 'draw' : meCracked ? me : other;
+  if(result!=='draw') wins[result]++;
+  phase='over';
+  send({t:'secret',s:secret});
+  render();
+  showResult();
+}
+
+function showResult(){
+  if(phase!=='over') return;
+  const title = result==='draw' ? "It's a tie! 🤝" : result===me ? 'You cracked it! 🎉' : `${esc(partnerName)} wins! 🏆`;
+  openModal(`<h2>${title}</h2><p style="color:var(--muted);margin:0">${myHist.length} guesses each</p>
+    <div class="reveal"><div><small>Your number</small><b>${esc(secret)}</b></div><div><small>${esc(partnerName)}'s number</small><b>${theirSecret?esc(theirSecret):'…'}</b></div></div>
+    <button class="btn" id="againBtn" style="width:100%">Play again</button>`);
+  $('#againBtn').onclick=()=>{ if(phase!=='over') return; send({t:'again'}); closeModal(); newGame(gameNo+1, digits); };
+}
+
+function openModal(html){ $('#modalCard').innerHTML=html; $('#modal').hidden=false; }
+function closeModal(){ $('#modal').hidden=true; }
+
+function histHtml(list){
+  if(!list.length) return '<div style="color:var(--muted);font-size:.85rem">None yet</div>';
+  return list.map((h,i)=>`<div class="h ${h.b===digits?'win':''}"><span class="n">${i+1}</span><span class="g">${h.g}</span><span class="r">${h.b===digits?'✅ cracked':`🟢${h.b} 🟡${h.c}`}</span></div>`).join('');
+}
+
+function render(){
+  $('#meName').textContent=myName+' (you)'; $('#themName').textContent=partnerName;
+  $('#meWins').textContent=wins[me]+(wins[me]===1?' win':' wins');
+  $('#themWins').textContent=wins[other]+(wins[other]===1?' win':' wins');
+  const setupInfo = l => l ? 'Locked in 🔒' : 'Choosing…';
+  $('#meInfo').textContent = phase==='setup' ? setupInfo(meLocked) : `${myHist.length} guesses`;
+  $('#themInfo').textContent = phase==='setup' ? setupInfo(themLocked) : `${theirHist.length} guesses`;
+  $('#meBox').classList.toggle('turn', phase==='play' && turn===me);
+  $('#themBox').classList.toggle('turn', phase==='play' && turn===other);
+
+  const mode=$('#mode');
+  mode.hidden = phase!=='setup';
+  mode.querySelectorAll('button').forEach(b=>{ b.classList.toggle('on', +b.dataset.n===digits); b.disabled = me!=='host' || meLocked; });
+
+  const meCracked=myHist.some(h=>h.b===digits), themCracked=theirHist.some(h=>h.b===digits);
+  const st=$('#status');
+  if(phase==='setup'){
+    if(meLocked) st.innerHTML=themLocked?'Starting...':`<span class="dots">Waiting for ${esc(partnerName)}</span><small>Your number: <b>${esc(secret)}</b> · tap ✓ to change it</small>`;
+    else st.innerHTML=`Set your secret ${digits}-digit number<small>No repeated digits${me==='host'?' · you pick 3 or 4 digits':''}${themLocked?' · '+esc(partnerName)+' is locked in':''}</small>`;
+  } else if(phase==='play'){
+    let extra='';
+    if(themCracked && !meCracked) extra=`<small>${esc(partnerName)} cracked yours! Last chance to tie 😬</small>`;
+    else if(meCracked && !themCracked) extra=`<small>You cracked it! ${esc(partnerName)} gets one last guess</small>`;
+    if(turn===me) st.innerHTML = waiting ? '<span class="dots">Checking</span>' : `Your turn! Guess their number${extra}`;
+    else st.innerHTML = `<span class="dots">${esc(partnerName)} is guessing</span>${extra}`;
+  } else if(phase==='over'){
+    st.innerHTML = result==='draw' ? "It's a tie!" : result===me ? 'You won! 🎉' : `${esc(partnerName)} won`;
+  }
+
+  const showEntry = phase==='setup' && !meLocked ? entry : phase==='play' ? entry : meLocked && phase==='setup' ? '•'.repeat(digits) : '';
+  $('#slots').innerHTML = Array.from({length:digits},(_,i)=>`<div class="slot ${i===showEntry.length?'cur':''}">${showEntry[i]||''}</div>`).join('');
+
+  const canType = (phase==='setup' && !meLocked) || (phase==='play' && turn===me && !waiting);
+  const keys=['1','2','3','4','5','6','7','8','9','del','0','ok'];
+  $('#pad').hidden = phase==='over';
+  $('#pad').innerHTML = keys.map(k=>{
+    const label = k==='del'?'⌫':k==='ok'?(phase==='setup'&&meLocked?'✏️':'✓'):k;
+    const used = /\d/.test(k) && entry.includes(k);
+    const dis = phase==='setup'&&meLocked ? k!=='ok' : !canType;
+    return `<button class="key ${k==='ok'?'go':''} ${used?'used':''}" data-k="${k}" ${dis?'disabled':''}>${label}</button>`;
+  }).join('');
+  $('#pad').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>press(b.dataset.k));
+
+  $('#notesWrap').hidden = phase!=='play';
+  $('#notes').innerHTML = notes.map((v,d)=>`<button class="${v===1?'no':v===2?'yes':''}" data-d="${d}">${d}</button>`).join('');
+  $('#notes').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ const d=+b.dataset.d; notes[d]=(notes[d]+1)%3; render(); });
+
+  $('#cols').hidden = phase==='setup';
+  $('#mySecret').textContent = secret;
+  $('#myHist').innerHTML = histHtml(myHist);
+  $('#theirHist').innerHTML = histHtml(theirHist);
+}
+
+$('#createBtn').onclick=createRoom;
+$('#joinBtn').onclick=joinRoom;
+$('#joinCode').addEventListener('keydown',e=>{ if(e.key==='Enter') joinRoom(); });
+$('#mode').querySelectorAll('button').forEach(b=>b.onclick=()=>setMode(+b.dataset.n));
+document.addEventListener('keydown',e=>{
+  if($('#game').hidden || document.activeElement.tagName==='INPUT') return;
+  if(/^\d$/.test(e.key)) press(e.key);
+  else if(e.key==='Backspace') press('del');
+  else if(e.key==='Enter') press('ok');
+});
+window.addEventListener('beforeunload',()=>{ if(peer) peer.destroy(); });
+
+try{ const n=localStorage.getItem('dd-name'); if(n) $('#name').value=n; }catch(e){}
+const roomParam=new URLSearchParams(location.search).get('room');
+if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join 🔢',4000); }
+</script>
+</body>
+</html>
