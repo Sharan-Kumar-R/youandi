@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Reaction Duel</title>
+<meta name="description" content="Wait for green, then tap first. Too early and you lose the round. Join my room!">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YouAndI">
+<meta property="og:title" content="Reaction Duel · YouAndI">
+<meta property="og:description" content="Wait for green, then tap first. Too early and you lose the round. Join my room!">
+<meta property="og:url" content="https://sharan-kumar-r.github.io/duel-games/reaction.html">
+<meta property="og:image" content="https://sharan-kumar-r.github.io/duel-games/og/reaction.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Reaction Duel · YouAndI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reaction Duel · YouAndI">
+<meta name="twitter:description" content="Wait for green, then tap first. Too early and you lose the round. Join my room!">
+<meta name="twitter:image" content="https://sharan-kumar-r.github.io/duel-games/og/reaction.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#effaf3;--card:#ffffff;--ink:#2b2d42;--muted:#8a8da3;--line:#cdeedb;
+  --accent:#16a34a;--good:#22b573;--bad:#ef476f;
+  --shadow:0 6px 24px rgba(22,163,74,.15);
+  --wait:#e5484d;--go:#16a34a;--fake:#f5b700;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:2.4rem;margin:8px 0 4px;text-align:center}
+h1 span{color:var(--accent)}
+.sub{text-align:center;color:var(--muted);margin:0 0 24px}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-weight:500;margin-bottom:4px}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+label{display:block;font-weight:500;margin-bottom:6px}
+.inp{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;outline:none;font-size:1rem}
+.inp:focus{border-color:var(--accent)}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:1rem}
+.btn.alt{background:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center}
+.row .inp{flex:1}
+.or{text-align:center;color:var(--muted);margin:14px 0}
+.code{font-size:3rem;font-weight:700;letter-spacing:.3em;text-align:center;color:var(--accent);margin:8px 0}
+.center{text-align:center}
+.dots::after{content:"";animation:dots 1.4s infinite}
+@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+.note{color:var(--muted);font-size:.85rem;text-align:center;margin-top:10px}
+.top{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}
+.pl{flex:1;background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow);min-width:0}
+.pl .nm{font-size:.85rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .pts{display:flex;gap:5px;margin-top:6px}
+.pl .pts i{flex:1;height:10px;border-radius:999px;background:var(--line)}
+.pl .pts i.on{background:var(--accent)}
+.pl .last{font-size:.8rem;color:var(--muted);margin-top:6px;min-height:1em}
+.pad{position:relative;height:min(58vh,440px);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:background-color .08s linear;box-shadow:var(--shadow);background:var(--card);color:var(--ink)}
+.pad h2{margin:0;font-family:"Geist",sans-serif;font-weight:900;font-size:clamp(2.6rem,12vw,4.6rem);letter-spacing:-.04em;line-height:1}
+.pad p{margin:10px 0 0;font-weight:600;opacity:.85}
+.pad.wait{background:var(--wait);color:#fff}
+.pad.fake{background:var(--fake);color:#3b2a00}
+.pad.go{background:var(--go);color:#fff}
+.pad.foul{background:#2b2d42;color:#fff}
+.pad.go h2{animation:zoom .25s ease-out}
+@keyframes zoom{from{transform:scale(1.35)}to{transform:scale(1)}}
+.pad .ms{font-family:"Geist",sans-serif;font-weight:900;font-size:clamp(2.2rem,10vw,3.6rem);letter-spacing:-.03em}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:420px;margin-top:14px}
+.vs div{background:rgba(0,0,0,.05);border-radius:14px;padding:10px}
+.vs div.win{background:rgba(34,181,115,.18);outline:2px solid var(--good)}
+.vs small{display:block;color:var(--muted);font-weight:600}
+.vs b{font-family:"Geist",sans-serif;font-size:1.6rem;font-weight:800}
+.hint{text-align:center;color:var(--muted);font-size:.85rem;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:10;max-width:90vw;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(43,45,66,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal .card{max-width:420px;width:100%;text-align:center;margin:0}
+.modal h2{margin:0 0 6px;font-size:1.8rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stats div{background:var(--bg);border-radius:12px;padding:10px}
+.stats small{display:block;color:var(--muted)}
+.stats b{font-family:"Geist",sans-serif;font-size:1.3rem}
+</style>
+<meta name="theme-color" content="#f8f4ec">
+<link rel="icon" href="icons/reaction.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="lobby" class="screen">
+    <a href="./" class="back">&larr; All games</a>
+    <img class="gicon" src="icons/reaction.svg" alt="" width="72" height="72">
+    <h1>Reaction <span>Duel</span></h1>
+    <p class="sub">Wait for green, then tap. Too early and you lose the round.</p>
+    <div class="card">
+      <label for="name">Your name</label>
+      <input id="name" class="inp" maxlength="16" placeholder="Your name">
+    </div>
+    <div class="card">
+      <button id="createBtn" class="btn" style="width:100%">Create a room</button>
+      <div class="or">or join a friend</div>
+      <div class="row">
+        <input id="joinCode" class="inp" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.2em">
+        <button id="joinBtn" class="btn alt">Join</button>
+      </div>
+    </div>
+    <p class="note">Each device times its own player, so internet lag doesn't decide the winner.</p>
+  </section>
+
+  <section id="wait" class="screen" hidden>
+    <h1>Reaction <span>Duel</span></h1>
+    <div class="card center">
+      <p>Send this code to your friend</p>
+      <div class="code" id="roomCode">----</div>
+      <button id="copyBtn" class="btn ghost">Copy invite link</button>
+      <p class="dots" style="margin-top:18px;color:var(--muted)">Waiting for player 2</p>
+    </div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <div class="top">
+      <div class="pl"><div class="nm" id="meName">You</div><div class="pts" id="mePts"></div><div class="last" id="meLast"></div></div>
+      <div class="pl"><div class="nm" id="themName">Player 2</div><div class="pts" id="themPts"></div><div class="last" id="themLast"></div></div>
+    </div>
+    <div class="pad" id="pad" role="button" tabindex="0" aria-live="polite"></div>
+    <p class="hint">Tap the box, or press Space on a keyboard. First to <span id="target">5</span> wins.</p>
+  </section>
+
+</div>
+<div class="modal" id="modal" hidden><div class="card" id="modalCard"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const PREFIX = 'doodleduel-react-';
+const TARGET = 5;
+const MISS = 2000;
+const RESULT_TIME = 2600;
+
+let peer = null, conn = null;
+let me = 'host', other = 'guest';
+let myName = '', partnerName = 'Player 2';
+let scores = {host:0, guest:0}, wins = {host:0, guest:0};
+let round = 0, phase = 'idle', greenAt = 0, timers = [], nextTimer = null;
+let results = {}, history = [];
+
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id); }
+function toast(msg, ms=2500){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true, ms); }
+function send(m){ if(conn && conn.open) conn.send(m); }
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function code4(){ const a='ABCDEFGHJKMNPQRSTUVWXYZ'; let s=''; for(let i=0;i<4;i++) s+=a[Math.floor(Math.random()*a.length)]; return s; }
+function getName(){ const n=$('#name').value.trim() || (me==='host'?'Player 1':'Player 2'); try{localStorage.setItem('dd-name',n);}catch(e){} return n; }
+function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
+
+function createRoom(){
+  me='host'; other='guest'; myName=getName();
+  const code=code4();
+  peer=new Peer(PREFIX+code);
+  peer.on('open',()=>{
+    $('#roomCode').textContent=code;
+    $('#copyBtn').onclick=()=>{
+      const link=location.origin+location.pathname+'?room='+code;
+      if(navigator.share) navigator.share({title:'Reaction Duel',text:'Join my Reaction Duel! Code: '+code,url:link}).catch(()=>{});
+      else navigator.clipboard.writeText(link).then(()=>toast('Link copied!'),()=>toast(link,6000));
+    };
+    show('wait');
+  });
+  peer.on('connection',c=>{ if(conn){ c.on('open',()=>c.close()); return; } setupConn(c); });
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){ peer.destroy(); createRoom(); }
+    else toast('Connection problem: '+e.type);
+  });
+}
+
+function joinRoom(){
+  const code=$('#joinCode').value.trim().toUpperCase();
+  if(code.length!==4){ toast('Enter the 4-letter code'); return; }
+  me='guest'; other='host'; myName=getName();
+  $('#joinBtn').disabled=true; $('#joinBtn').textContent='...';
+  peer=new Peer();
+  peer.on('open',()=>setupConn(peer.connect(PREFIX+code,{reliable:true})));
+  peer.on('error',e=>{
+    $('#joinBtn').disabled=false; $('#joinBtn').textContent='Join';
+    toast(e.type==='peer-unavailable'?'Room not found. Check the code.':'Connection problem: '+e.type);
+  });
+}
+
+function setupConn(c){
+  conn=c;
+  c.on('open',()=>send({t:'hello',name:myName}));
+  c.on('data',onMsg);
+  c.on('close',partnerLeft);
+  c.on('error',partnerLeft);
+}
+
+function partnerLeft(){
+  if(phase==='left') return;
+  phase='left'; clearTimers(); clearTimeout(nextTimer);
+  openModal(`<h2>${esc(partnerName)} left</h2><p style="color:var(--muted)">The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`);
+}
+
+function onMsg(m){
+  switch(m.t){
+    case 'hello': partnerName=m.name||'Player 2'; newMatch(); break;
+    case 'arm': arm(m.r, m.delay, m.fake); break;
+    case 'res': if(m.r!==round) return; results[other]=m; if(me==='host') maybeScore(); break;
+    case 'score': showScore(m); break;
+    case 'final': showFinal(m); break;
+    case 'again': if(phase==='final'){ closeModal(); newMatch(); } break;
+  }
+}
+
+function newMatch(){
+  show('game'); closeModal();
+  scores={host:0,guest:0}; round=0; history=[];
+  $('#target').textContent=TARGET;
+  $('#meLast').textContent=''; $('#themLast').textContent='';
+  renderScores();
+  setPad('', '<h2>Get ready</h2><p>Hold your finger over the box</p>');
+  if(me==='host'){ clearTimeout(nextTimer); nextTimer=setTimeout(()=>hostRound(1),1800); }
+}
+
+function hostRound(r){
+  const delay=1600+Math.round(Math.random()*3400);
+  const fake=Math.random()<0.3 ? Math.round(delay*(0.35+Math.random()*0.35)) : null;
+  send({t:'arm',r,delay,fake}); arm(r,delay,fake);
+}
+
+function setPad(cls, html){ const p=$('#pad'); p.className='pad'+(cls?' '+cls:''); p.innerHTML=html; }
+
+function arm(r, delay, fake){
+  clearTimers();
+  round=r; phase='wait'; results={}; greenAt=0;
+  setPad('wait', `<h2>Wait…</h2><p>Round ${r}. Don't tap yet</p>`);
+  if(fake){
+    timers.push(setTimeout(()=>{ if(phase==='wait') setPad('fake','<h2>Not yet!</h2><p>Still waiting</p>'); }, fake));
+    timers.push(setTimeout(()=>{ if(phase==='wait') setPad('wait', `<h2>Wait…</h2><p>Round ${r}. Don't tap yet</p>`); }, fake+450));
+  }
+  timers.push(setTimeout(()=>{
+    if(phase!=='wait') return;
+    phase='go'; greenAt=performance.now();
+    setPad('go','<h2>TAP!</h2>');
+    timers.push(setTimeout(()=>{ if(phase==='go') record({ms:MISS,miss:true}); }, MISS));
+  }, delay));
+}
+
+function tap(){
+  if(phase==='wait'){ clearTimers(); record({foul:true}); return; }
+  if(phase==='go'){ record({ms:Math.round(performance.now()-greenAt)}); }
+}
+
+function record(res){
+  if(phase!=='wait' && phase!=='go') return;
+  phase='sent'; clearTimers();
+  results[me]=res;
+  if(res.foul) setPad('foul','<h2>Too early!</h2><p class="dots">Waiting for the result</p>');
+  else setPad('', `<div class="ms">${res.miss?'Too slow':res.ms+' ms'}</div><p class="dots">Waiting for ${esc(partnerName)}</p>`);
+  send({t:'res',r:round,...res});
+  if(me==='host') maybeScore();
+}
+
+function maybeScore(){
+  if(!results.host || !results.guest || phase==='result') return;
+  const h=results.host, g=results.guest;
+  let winner=null;
+  if(h.foul && !g.foul) winner='guest';
+  else if(g.foul && !h.foul) winner='host';
+  else if(!h.foul && !g.foul && !(h.miss && g.miss)){
+    if(h.ms<g.ms) winner='host'; else if(g.ms<h.ms) winner='guest';
+  }
+  if(winner) scores[winner]++;
+  const m={t:'score',r:round,a:{host:h,guest:g},winner,scores:{...scores}};
+  send(m); showScore(m);
+  const done=scores.host>=TARGET || scores.guest>=TARGET;
+  clearTimeout(nextTimer);
+  nextTimer=setTimeout(()=>{
+    if(done){
+      const champ=scores.host>=TARGET?'host':'guest';
+      wins[champ]++;
+      const f={t:'final',champ,wins:{...wins},history};
+      send(f); showFinal(f);
+    } else hostRound(round+1);
+  },RESULT_TIME);
+}
+
+function label(r){ return r.foul?'Too early':r.miss?'Too slow':r.ms+' ms'; }
+
+function showScore(m){
+  phase='result'; clearTimers();
+  scores=m.scores;
+  history.push(m.a);
+  const mine=m.a[me], theirs=m.a[other];
+  const title = !m.winner ? (mine.foul&&theirs.foul?'Both too early':'Draw') : m.winner===me ? 'You win the round' : `${esc(partnerName)} wins the round`;
+  setPad('', `<h2 style="font-size:clamp(1.8rem,8vw,2.8rem)">${title}</h2>
+    <div class="vs"><div class="${m.winner===me?'win':''}"><small>You</small><b>${label(mine)}</b></div><div class="${m.winner===other?'win':''}"><small>${esc(partnerName)}</small><b>${label(theirs)}</b></div></div>`);
+  $('#meLast').textContent=label(mine); $('#themLast').textContent=label(theirs);
+  renderScores();
+}
+
+function stat(who){
+  const t=history.map(a=>a[who]).filter(r=>r && !r.foul && !r.miss).map(r=>r.ms);
+  if(!t.length) return {best:'–',avg:'–'};
+  return {best:Math.min(...t)+' ms', avg:Math.round(t.reduce((a,b)=>a+b,0)/t.length)+' ms'};
+}
+
+function showFinal(m){
+  phase='final'; clearTimers();
+  wins=m.wins;
+  if(m.history) history=m.history.length>=history.length?m.history:history;
+  const a=stat(me), b=stat(other);
+  openModal(`<h2>${m.champ===me?'You win!':esc(partnerName)+' wins!'}</h2>
+    <p style="color:var(--muted);margin:0">${scores[me]} – ${scores[other]} · Matches won: you ${wins[me]}, ${esc(partnerName)} ${wins[other]}</p>
+    <div class="stats"><div><small>Your best</small><b>${a.best}</b></div><div><small>${esc(partnerName)}'s best</small><b>${b.best}</b></div>
+    <div><small>Your average</small><b>${a.avg}</b></div><div><small>${esc(partnerName)}'s average</small><b>${b.avg}</b></div></div>
+    <button class="btn" id="againBtn" style="width:100%">Play again</button>`);
+  $('#againBtn').onclick=()=>{ if(phase!=='final') return; send({t:'again'}); closeModal(); newMatch(); };
+}
+
+function renderScores(){
+  $('#meName').textContent=myName+' (you)'; $('#themName').textContent=partnerName;
+  $('#mePts').innerHTML=Array.from({length:TARGET},(_,i)=>`<i class="${i<scores[me]?'on':''}"></i>`).join('');
+  $('#themPts').innerHTML=Array.from({length:TARGET},(_,i)=>`<i class="${i<scores[other]?'on':''}"></i>`).join('');
+}
+
+function openModal(html){ $('#modalCard').innerHTML=html; $('#modal').hidden=false; }
+function closeModal(){ $('#modal').hidden=true; }
+
+$('#createBtn').onclick=createRoom;
+$('#joinBtn').onclick=joinRoom;
+$('#joinCode').addEventListener('keydown',e=>{ if(e.key==='Enter') joinRoom(); });
+$('#pad').addEventListener('pointerdown',e=>{ e.preventDefault(); tap(); });
+document.addEventListener('keydown',e=>{
+  if($('#game').hidden || document.activeElement.tagName==='INPUT') return;
+  if(e.code==='Space' || e.key==='Enter'){ e.preventDefault(); if(!e.repeat) tap(); }
+});
+window.addEventListener('beforeunload',()=>{ if(peer) peer.destroy(); });
+
+try{ const n=localStorage.getItem('dd-name'); if(n) $('#name').value=n; }catch(e){}
+const roomParam=new URLSearchParams(location.search).get('room');
+if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join',4000); }
+</script>
+</body>
+</html>

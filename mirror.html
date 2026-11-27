@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mirror Me</title>
+<meta name="description" content="Copy silly poses on camera and get a photo collage of you both at the end. Join my room!">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YouAndI">
+<meta property="og:title" content="Mirror Me · YouAndI">
+<meta property="og:description" content="Copy silly poses on camera and get a photo collage of you both at the end. Join my room!">
+<meta property="og:url" content="https://sharan-kumar-r.github.io/duel-games/mirror.html">
+<meta property="og:image" content="https://sharan-kumar-r.github.io/duel-games/og/mirror.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mirror Me · YouAndI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mirror Me · YouAndI">
+<meta name="twitter:description" content="Copy silly poses on camera and get a photo collage of you both at the end. Join my room!">
+<meta name="twitter:image" content="https://sharan-kumar-r.github.io/duel-games/og/mirror.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#fff4ea;--card:#ffffff;--ink:#2b2d42;--muted:#8a8da3;--line:#f6dcc6;
+  --accent:#ff7a1a;--accent-2:#4f7cff;--good:#22b573;--bad:#ef476f;
+  --shadow:0 6px 24px rgba(255,122,26,.15);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:2.4rem;margin:8px 0 4px;text-align:center}
+h1 span{color:var(--accent)}
+.sub{text-align:center;color:var(--muted);margin:0 0 24px}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-weight:500;margin-bottom:4px}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+label{display:block;font-weight:500;margin-bottom:6px}
+.inp{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;outline:none;font-size:1rem}
+.inp:focus{border-color:var(--accent)}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:1rem}
+.btn.alt{background:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center}
+.row .inp{flex:1}
+.or{text-align:center;color:var(--muted);margin:14px 0}
+.code{font-size:3rem;font-weight:700;letter-spacing:.3em;text-align:center;color:var(--accent);margin:8px 0}
+.center{text-align:center}
+.dots::after{content:"";animation:dots 1.4s infinite}
+@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:var(--muted);font-weight:600}
+.pose{text-align:center;margin:6px 0 14px}
+.pose .em{font-size:3rem;line-height:1}
+.pose h2{margin:6px 0 0;font-size:clamp(1.5rem,6vw,2.2rem);letter-spacing:-.03em;line-height:1.1}
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.stage{gap:8px}}
+.frame{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#2b2d42;box-shadow:var(--shadow)}
+.frame video,.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame video{transform:scaleX(-1)}
+.frame .who{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:.8rem;font-weight:700;padding:3px 9px;border-radius:999px;z-index:2}
+.frame .ph{position:absolute;inset:0;display:grid;place-items:center;color:#c9cbe0;font-weight:600;text-align:center;padding:12px;font-size:.9rem}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-family:"Geist",sans-serif;font-weight:900;font-size:clamp(4rem,18vw,7rem);color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.45);z-index:3;pointer-events:none}
+.count.go{animation:pulse .9s ease}
+@keyframes pulse{0%{transform:scale(1.4);opacity:0}30%{opacity:1}100%{transform:scale(1)}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:4;pointer-events:none}
+.flash.on{animation:flash .5s ease}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+.status{text-align:center;font-weight:600;margin:14px 0;min-height:1.5em}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.strip{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.strip i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.strip i.done{background:var(--accent)}
+.strip i.cur{background:var(--ink)}
+.collage{width:100%;border-radius:16px;box-shadow:var(--shadow);display:block;margin:10px 0 14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:10;max-width:90vw;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(43,45,66,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal .card{max-width:420px;width:100%;text-align:center;margin:0}
+.note{color:var(--muted);font-size:.85rem;text-align:center;margin-top:10px}
+</style>
+<meta name="theme-color" content="#f8f4ec">
+<link rel="icon" href="icons/mirror.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="lobby" class="screen">
+    <a href="./" class="back">&larr; All games</a>
+    <img class="gicon" src="icons/mirror.svg" alt="" width="72" height="72">
+    <h1>Mirror <span>Me</span></h1>
+    <p class="sub">Copy the pose before the timer hits zero. Get a photo collage at the end.</p>
+    <div class="card">
+      <label for="name">Your name</label>
+      <input id="name" class="inp" maxlength="16" placeholder="Your name">
+    </div>
+    <div class="card">
+      <button id="createBtn" class="btn" style="width:100%">Create a room</button>
+      <div class="or">or join a friend</div>
+      <div class="row">
+        <input id="joinCode" class="inp" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.2em">
+        <button id="joinBtn" class="btn alt">Join</button>
+      </div>
+    </div>
+    <p class="note">Photos go straight between your two browsers. Nothing is uploaded.</p>
+  </section>
+
+  <section id="wait" class="screen" hidden>
+    <h1>Mirror <span>Me</span></h1>
+    <div class="card center">
+      <p>Send this code to your friend</p>
+      <div class="code" id="roomCode">----</div>
+      <button id="copyBtn" class="btn ghost">Copy invite link</button>
+      <p class="dots" style="margin-top:18px;color:var(--muted)">Waiting for player 2</p>
+    </div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <div class="top"><span id="roundLbl">Get ready</span><span id="scoreLbl"></span></div>
+    <div class="pose" id="pose"><div class="em">📸</div><h2>Camera check</h2></div>
+    <div class="stage">
+      <div class="frame" id="meFrame">
+        <video id="video" playsinline muted autoplay></video>
+        <img id="meShot" alt="" hidden>
+        <div class="ph" id="noCam" hidden>Camera off.<br>Allow camera access to take photos.</div>
+        <div class="count" id="count"></div>
+        <div class="flash" id="flash"></div>
+        <span class="who" id="meWho">You</span>
+      </div>
+      <div class="frame" id="themFrame">
+        <img id="themShot" alt="" hidden>
+        <div class="ph" id="themPh">Their photo shows here after each snap</div>
+        <span class="who" id="themWho">Player 2</span>
+      </div>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="actions" id="actions">
+      <button class="btn ghost" id="camBtn">Turn on camera</button>
+      <button class="btn" id="readyBtn">I'm ready</button>
+    </div>
+    <div class="strip" id="strip"></div>
+  </section>
+
+  <section id="final" class="screen" hidden>
+    <h1>Your <span>collage</span></h1>
+    <div id="collages"></div>
+    <div class="actions">
+      <button class="btn" id="dlBtn" disabled>Download</button>
+      <button class="btn ghost" id="againBtn">Play again</button>
+    </div>
+    <p class="note" id="againNote"></p>
+  </section>
+
+</div>
+<div class="modal" id="modal" hidden><div class="card" id="modalCard"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const PREFIX = 'doodleduel-mirror-';
+const ROUNDS = 8;
+const COUNT = 5;
+const SHOW_TIME = 3500;
+const POSES = [
+["🙆","Hands on head, tongue out"],["🤔","Thinking really hard"],["😱","Just saw a ghost"],["🦖","T-rex arms"],["🧘","Calm yoga master"],
+["💪","Show your biggest muscles"],["🤫","Telling a huge secret"],["😴","Fell asleep mid-sentence"],["🐒","Monkey face"],["🦸","Superhero landing"],
+["🤳","Worst selfie angle ever"],["👀","Suspicious side-eye"],["🥶","Freezing cold"],["🥵","Way too spicy"],["🤡","Clown smile"],
+["🧛","Vampire ready to bite"],["🤖","Robot mode"],["🙈","See no evil"],["😤","Angry but cute"],["🫡","Salute the captain"],
+["🤓","Nerd with invisible glasses"],["😎","Too cool for this"],["🐟","Fish lips"],["🦉","Owl eyes"],["🥸","Secret agent disguise"],
+["😵","Dizzy after a ride"],["🎤","Rockstar on stage"],["🤯","Mind blown"],["🙃","Upside-down smile"],["🐱","Cat with paws up"],
+["🧟","Zombie walk"],["👑","Royal wave"],["🤞","Fingers crossed, praying"],["🫣","Peeking through fingers"],["🦷","Show all your teeth"],
+["🤠","Cowboy tipping a hat"],["🐸","Frog face"],["🥴","Woozy and confused"],["🧐","Inspecting with a monocle"],["😬","Awkward grin"],
+["🎯","Aim like an archer"],["🤧","About to sneeze"],["🍋","Just ate a lemon"],["🐰","Bunny ears with fingers"],["📞","Pretend phone call"],
+["🧙","Casting a spell"],["🏋️","Lifting something heavy"],["🙏","Begging for one more chance"],["🥳","Party time"],["😇","Innocent angel"],
+["👻","Boo!"],["🤌","Chef's kiss"],["🫠","Melting"],["🐼","Panda eyes with fingers"],["🎻","Dramatic violin player"],
+["🏄","Surfing a wave"],["🤷","No idea what happened"],["😾","Grumpy cat"],["🧊","Brain freeze"],["🚀","Blast off"]
+];
+
+function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function makeDeck(key, list){
+  const k='dd-used-'+key; let used=new Set();
+  try{ used=new Set(JSON.parse(localStorage.getItem(k)||'[]')); }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(k,JSON.stringify([...used])); }catch(e){} };
+  return {
+    pool(min){ let p=list.filter(w=>!used.has(w)); if(p.length<min){ used.clear(); save(); p=[...list]; } return shuffle(p); },
+    mark(...ws){ ws.forEach(w=>used.add(w)); save(); }
+  };
+}
+const deck = makeDeck('mirror', POSES.map(p=>p[1]));
+
+let peer = null, conn = null;
+let me = 'host', other = 'guest';
+let myName = '', partnerName = 'Player 2';
+let stream = null, camOn = false;
+let meReady = false, themReady = false;
+let poses = [], round = -1, phase = 'idle', shots = [], tickTimer = null, nextTimer = null;
+
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id); }
+function toast(msg, ms=2500){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true, ms); }
+function send(m){ if(conn && conn.open) conn.send(m); }
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function code4(){ const a='ABCDEFGHJKMNPQRSTUVWXYZ'; let s=''; for(let i=0;i<4;i++) s+=a[Math.floor(Math.random()*a.length)]; return s; }
+function getName(){ const n=$('#name').value.trim() || (me==='host'?'Player 1':'Player 2'); try{localStorage.setItem('dd-name',n);}catch(e){} return n; }
+
+function createRoom(){
+  me='host'; other='guest'; myName=getName();
+  const code=code4();
+  peer=new Peer(PREFIX+code);
+  peer.on('open',()=>{
+    $('#roomCode').textContent=code;
+    $('#copyBtn').onclick=()=>{
+      const link=location.origin+location.pathname+'?room='+code;
+      if(navigator.share) navigator.share({title:'Mirror Me',text:'Join my Mirror Me game! Code: '+code,url:link}).catch(()=>{});
+      else navigator.clipboard.writeText(link).then(()=>toast('Link copied!'),()=>toast(link,6000));
+    };
+    show('wait');
+  });
+  peer.on('connection',c=>{ if(conn){ c.on('open',()=>c.close()); return; } setupConn(c); });
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){ peer.destroy(); createRoom(); }
+    else toast('Connection problem: '+e.type);
+  });
+}
+
+function joinRoom(){
+  const code=$('#joinCode').value.trim().toUpperCase();
+  if(code.length!==4){ toast('Enter the 4-letter code'); return; }
+  me='guest'; other='host'; myName=getName();
+  $('#joinBtn').disabled=true; $('#joinBtn').textContent='...';
+  peer=new Peer();
+  peer.on('open',()=>setupConn(peer.connect(PREFIX+code,{reliable:true})));
+  peer.on('error',e=>{
+    $('#joinBtn').disabled=false; $('#joinBtn').textContent='Join';
+    toast(e.type==='peer-unavailable'?'Room not found. Check the code.':'Connection problem: '+e.type);
+  });
+}
+
+function setupConn(c){
+  conn=c;
+  c.on('open',()=>send({t:'hello',name:myName}));
+  c.on('data',onMsg);
+  c.on('close',partnerLeft);
+  c.on('error',partnerLeft);
+}
+
+function partnerLeft(){
+  if(phase==='left') return;
+  phase='left'; clearInterval(tickTimer); clearTimeout(nextTimer);
+  $('#modalCard').innerHTML=`<h2>${esc(partnerName)} left</h2><p style="color:var(--muted)">The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`;
+  $('#modal').hidden=false;
+}
+
+function onMsg(m){
+  switch(m.t){
+    case 'hello': partnerName=m.name||'Player 2'; enterGame(); break;
+    case 'ready': themReady=true; renderSetup(); if(me==='host') maybeStart(); break;
+    case 'unready': themReady=false; renderSetup(); break;
+    case 'start': poses=m.poses; shots=poses.map(()=>({})); deck.mark(...poses.map(p=>p[1])); break;
+    case 'round': beginRound(m.i); break;
+    case 'tick': showCount(m.n); break;
+    case 'snap': snap(); break;
+    case 'shot': gotShot(m.i, m.img); break;
+    case 'final': finish(); break;
+    case 'again': if(phase==='final') enterGame(); break;
+  }
+}
+
+async function startCamera(){
+  if(camOn) return true;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+    const v=$('#video'); v.srcObject=stream; await v.play().catch(()=>{});
+    camOn=true; $('#noCam').hidden=true; $('#camBtn').hidden=true;
+    return true;
+  }catch(e){
+    camOn=false; $('#noCam').hidden=false;
+    toast('Camera blocked. You can still play, your photos will be blank.',4000);
+    return false;
+  }
+}
+
+function enterGame(){
+  show('game'); phase='setup'; round=-1; meReady=false; themReady=false;
+  $('#meWho').textContent=myName; $('#themWho').textContent=partnerName;
+  $('#meShot').hidden=true; $('#themShot').hidden=true; $('#themPh').hidden=false;
+  $('#video').hidden=false;
+  $('#pose').innerHTML='<div class="em">📸</div><h2>Camera check</h2>';
+  $('#roundLbl').textContent='Get ready'; $('#scoreLbl').textContent='';
+  $('#actions').hidden=false; $('#strip').innerHTML='';
+  startCamera().then(renderSetup);
+  renderSetup();
+}
+
+function renderSetup(){
+  if(phase!=='setup') return;
+  $('#camBtn').hidden=camOn;
+  $('#readyBtn').textContent=meReady?'Not ready':"I'm ready";
+  $('#readyBtn').className=meReady?'btn ghost':'btn';
+  let s = camOn ? 'Looking good! ' : 'Turn on your camera. ';
+  s += meReady ? (themReady?'Starting...':`<span class="dots">Waiting for ${esc(partnerName)}</span>`) : (themReady?`${esc(partnerName)} is ready.`:'Tap ready when you are set.');
+  $('#status').innerHTML=s;
+}
+
+function toggleReady(){
+  if(phase!=='setup') return;
+  meReady=!meReady; send({t:meReady?'ready':'unready'}); renderSetup();
+  if(me==='host') maybeStart();
+}
+
+function maybeStart(){
+  if(!(meReady && themReady) || phase!=='setup') return;
+  poses=deck.pool(ROUNDS).slice(0,ROUNDS).map(t=>POSES.find(p=>p[1]===t));
+  deck.mark(...poses.map(p=>p[1]));
+  shots=poses.map(()=>({}));
+  send({t:'start',poses});
+  hostRound(0);
+}
+
+function hostRound(i){
+  send({t:'round',i}); beginRound(i);
+  let n=COUNT;
+  send({t:'tick',n}); showCount(n);
+  clearInterval(tickTimer);
+  tickTimer=setInterval(()=>{
+    n--;
+    if(n>0){ send({t:'tick',n}); showCount(n); return; }
+    clearInterval(tickTimer);
+    send({t:'snap'}); snap();
+  },1000);
+}
+
+function beginRound(i){
+  round=i; phase='pose';
+  if(!shots.length) shots=poses.map(()=>({}));
+  const [em,txt]=poses[i];
+  $('#actions').hidden=true;
+  $('#pose').innerHTML=`<div class="em">${em}</div><h2>${esc(txt)}</h2>`;
+  $('#roundLbl').textContent=`Pose ${i+1} of ${poses.length}`;
+  $('#meShot').hidden=true; $('#video').hidden=false;
+  $('#themShot').hidden=true; $('#themPh').hidden=false; $('#themPh').textContent='Get in position!';
+  $('#status').textContent='Copy the pose!';
+  renderStrip();
+}
+
+function showCount(n){
+  const c=$('#count'); c.textContent=n; c.classList.remove('go'); void c.offsetWidth; c.classList.add('go');
+}
+
+function capture(){
+  const W=480, H=360, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const x=cv.getContext('2d');
+  const v=$('#video');
+  if(camOn && v.videoWidth){
+    const vr=v.videoWidth/v.videoHeight, cr=W/H;
+    let sw=v.videoWidth, sh=v.videoHeight, sx=0, sy=0;
+    if(vr>cr){ sw=sh*cr; sx=(v.videoWidth-sw)/2; } else { sh=sw/cr; sy=(v.videoHeight-sh)/2; }
+    x.translate(W,0); x.scale(-1,1);
+    x.drawImage(v,sx,sy,sw,sh,0,0,W,H);
+  } else {
+    x.fillStyle='#2b2d42'; x.fillRect(0,0,W,H);
+    x.fillStyle='#c9cbe0'; x.font='600 22px system-ui,sans-serif'; x.textAlign='center';
+    x.fillText('No camera',W/2,H/2);
+  }
+  return cv.toDataURL('image/jpeg',0.72);
+}
+
+function snap(){
+  if(phase!=='pose') return;
+  phase='reveal';
+  $('#count').textContent='';
+  const f=$('#flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+  const img=capture();
+  shots[round][me]=img;
+  $('#meShot').src=img; $('#meShot').hidden=false; $('#video').hidden=true;
+  send({t:'shot',i:round,img});
+  $('#status').innerHTML=shots[round][other]?'Nice!':'<span class="dots">Getting their photo</span>';
+  if(shots[round][other]) showTheirs(round);
+  maybeNext();
+}
+
+function gotShot(i,img){
+  if(!shots[i]) return;
+  shots[i][other]=img;
+  if(i===round && phase==='reveal'){ showTheirs(i); $('#status').textContent='Nice!'; }
+  maybeNext();
+}
+
+function showTheirs(i){
+  $('#themShot').src=shots[i][other]; $('#themShot').hidden=false; $('#themPh').hidden=true;
+}
+
+function maybeNext(){
+  if(me!=='host' || phase!=='reveal' || !shots[round][me] || !shots[round][other]) return;
+  clearTimeout(nextTimer);
+  const i=round;
+  nextTimer=setTimeout(()=>{
+    if(i+1<poses.length) hostRound(i+1);
+    else { send({t:'final'}); finish(); }
+  },SHOW_TIME);
+}
+
+function renderStrip(){
+  $('#strip').innerHTML=poses.map((_,k)=>`<i class="${k<round?'done':k===round?'cur':''}"></i>`).join('');
+}
+
+function loadImg(src){ return new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; }); }
+
+async function buildCollage(from, to, part, parts){
+  const W=1080, pad=40, gap=16, cellW=(W-pad*2-gap)/2, cellH=cellW*3/4, labelH=64, rowGap=34, headH=170;
+  const H=headH+(to-from)*(labelH+cellH+rowGap)+70;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const x=cv.getContext('2d');
+  x.fillStyle='#f8f4ec'; x.fillRect(0,0,W,H);
+  try{ await document.fonts.load('800 60px Geist'); }catch(e){}
+  const head='"Geist", system-ui, sans-serif';
+  x.fillStyle='#1c1a17'; x.font=`800 64px ${head}`; x.textAlign='left';
+  x.fillText('Mirror Me', pad, 92);
+  x.fillStyle='#8a8478'; x.font=`700 30px ${head}`; x.textAlign='right';
+  x.fillText(`${part} / ${parts}`, W-pad, 92);
+  x.textAlign='left';
+  x.fillStyle='#ff7a1a'; x.font=`700 30px ${head}`;
+  const names=`${me==='host'?myName:partnerName}  &  ${me==='host'?partnerName:myName}`;
+  x.fillText(names, pad, 138);
+  x.fillStyle='#8a8478'; x.font=`600 24px system-ui, sans-serif`; x.textAlign='right';
+  x.fillText(new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}), W-pad, 138);
+  const left = me==='host' ? me : other, right = me==='host' ? other : me;
+  let y=headH;
+  for(let i=from;i<to;i++){
+    x.textAlign='left'; x.fillStyle='#1c1a17'; x.font=`800 34px ${head}`;
+    x.fillText(`${i+1}. ${poses[i][1]}`, pad, y+44);
+    y+=labelH;
+    for(const [k,who] of [[0,left],[1,right]]){
+      const cx=pad+k*(cellW+gap);
+      x.save();
+      x.beginPath(); x.roundRect(cx,y,cellW,cellH,22); x.clip();
+      x.fillStyle='#2b2d42'; x.fillRect(cx,y,cellW,cellH);
+      const im=shots[i]&&shots[i][who]?await loadImg(shots[i][who]):null;
+      if(im) x.drawImage(im,cx,y,cellW,cellH);
+      x.restore();
+      const nm = who===me?myName:partnerName;
+      x.font=`700 22px system-ui, sans-serif`;
+      const tw=x.measureText(nm).width+28;
+      x.fillStyle='rgba(0,0,0,.55)'; x.beginPath(); x.roundRect(cx+14,y+cellH-50,tw,36,18); x.fill();
+      x.fillStyle='#fff'; x.textAlign='left'; x.fillText(nm,cx+28,y+cellH-24);
+    }
+    y+=cellH+rowGap;
+  }
+  x.textAlign='center'; x.fillStyle='#8a8478'; x.font=`600 22px system-ui, sans-serif`;
+  x.fillText('YouAndI', W/2, H-30);
+  return cv.toDataURL('image/jpeg',0.88);
+}
+
+async function finish(){
+  phase='final';
+  clearInterval(tickTimer); clearTimeout(nextTimer);
+  show('final');
+  $('#collages').innerHTML='<p class="center dots" style="color:var(--muted)">Making your collage</p>';
+  $('#againNote').textContent='';
+  $('#dlBtn').disabled=true;
+  const PER=4, parts=Math.ceil(poses.length/PER);
+  collageUrls=[];
+  for(let p=0;p<parts;p++) collageUrls.push(await buildCollage(p*PER, Math.min(poses.length,(p+1)*PER), p+1, parts));
+  $('#collages').innerHTML=collageUrls.map((u,k)=>`<img class="collage" src="${u}" alt="Collage part ${k+1}">`).join('');
+  $('#dlBtn').disabled=false;
+  $('#dlBtn').textContent=parts>1?`Download (${parts} images)`:'Download';
+}
+
+let collageUrls=[];
+function downloadAll(){
+  const day=new Date().toISOString().slice(0,10);
+  collageUrls.forEach((u,k)=>setTimeout(()=>{
+    const a=document.createElement('a');
+    a.href=u; a.download=`mirror-me-${day}-${k+1}.jpg`;
+    document.body.appendChild(a); a.click(); a.remove();
+  },k*400));
+}
+
+$('#createBtn').onclick=createRoom;
+$('#joinBtn').onclick=joinRoom;
+$('#joinCode').addEventListener('keydown',e=>{ if(e.key==='Enter') joinRoom(); });
+$('#camBtn').onclick=()=>startCamera().then(renderSetup);
+$('#readyBtn').onclick=toggleReady;
+$('#dlBtn').onclick=downloadAll;
+$('#againBtn').onclick=()=>{ if(phase!=='final') return; send({t:'again'}); enterGame(); };
+window.addEventListener('beforeunload',()=>{ if(peer) peer.destroy(); if(stream) stream.getTracks().forEach(t=>t.stop()); });
+
+try{ const n=localStorage.getItem('dd-name'); if(n) $('#name').value=n; }catch(e){}
+const roomParam=new URLSearchParams(location.search).get('room');
+if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join',4000); }
+</script>
+</body>
+</html>

@@ -63,6 +63,23 @@ Multiple-choice trivia, played head to head.
 - 10 points for a correct answer plus up to 10 speed bonus points
 - Questions come from [Open Trivia DB](https://opentdb.com/) with a session token so they don't repeat. A built-in set is used if the service is unavailable
 
+### 📸 Mirror Me
+A camera game. Copy silly poses and keep the photos.
+
+- Both players allow camera access and tap **Ready**
+- 8 rounds: a random pose appears (like "T-rex arms" or "just saw a ghost"), a 5-second countdown runs, and each camera takes a snapshot
+- Photos are swapped between the two browsers and shown side by side
+- At the end you get a photo collage, downloaded as **2 images with 4 poses each**
+- Photos go directly between the two browsers and are never uploaded
+
+### ⚡ Reaction Duel
+Who has faster reflexes?
+
+- The box turns red. At a random moment it turns green. First to tap wins the round
+- Tap while it's red (or on the fake yellow flash) and you lose the round
+- Each device times its own player from the moment its own screen turned green, so internet lag does not decide the winner
+- First to 5 points wins. Best and average reaction times are shown at the end
+
 ## How to play
 
 1. Open the site and pick a game.
@@ -86,6 +103,8 @@ Each game is a single self-contained HTML file with no build step and no backend
 | `number.html` | Number Duel |
 | `twoclues.html` | Two Clues |
 | `quiz.html` | Quiz Duel |
+| `mirror.html` | Mirror Me |
+| `reaction.html` | Reaction Duel |
 
 - **Peer-to-peer:** the two browsers connect directly over WebRTC using [PeerJS](https://peerjs.com/). The free PeerJS cloud server is used only to set up the connection; game data goes directly between players.
 - **One player runs each round:** the drawer or actor's browser runs the timer, checks guesses and keeps score, then syncs the state to the other player. In Bingo, both sides check their own lines after every call and agree on the winner. In Number Duel, each player's secret never leaves their browser until the game ends; their own browser scores the other player's guesses.
