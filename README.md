@@ -11,7 +11,7 @@ No sign-up, no install, no server. Works on desktop and mobile browsers.
 ### 🎨 Doodle Duel
 One player draws a secret word while the other races the clock to guess it.
 
-- Pick one of three random words, then draw it in **80 seconds**
+- Pick one of three random words (nearly 500 in the list), then draw it in **80 seconds**
 - The guesser sees letter blanks, and two letters are revealed as time runs low
 - 10 colors, 4 brush sizes, eraser, undo, clear and skip
 - Near-miss guesses get a "so close!" hint
@@ -29,7 +29,8 @@ The classic pen-and-paper number Bingo, for two.
 ### 🎭 Act It Out
 Charades over video. The actor sees a secret word and acts it on camera, no talking.
 
-- The actor picks one of three words from categories like Action, Animal, Job, Sport, Object and Feeling
+- The actor picks one of three words from categories like Tamil Movie, Action, Animal, Job, Sport, Object, Feeling, Character, Scene and Place (360+ words and 110+ Tamil movie titles)
+- Movie titles accept small spelling differences when typed
 - The guesser sees the category and letter blanks, and has **90 seconds**
 - Guess by typing, or say it out loud and the actor taps **Got it!**
 - Roles swap every round
@@ -44,6 +45,23 @@ A code-breaking game (Bulls & Cows style).
   - 🟡 right digit in the wrong spot
 - First to crack the number wins. If the first player cracks it, the second player gets one last guess to tie
 - On-screen keypad, plus a 0–9 notes row to mark digits as ruled out or confirmed
+
+### ✌️ Two Clues
+Both players draw at the same time, then guess each other's word.
+
+- Each player gets a secret two-part word, like **SUN + FLOWER** or **STAR + FISH**
+- Draw one clue for each part in two separate boxes (**75 seconds**, no letters)
+- Drawings swap and you guess the other player's word (**45 seconds**)
+- Guessing one part correctly gives a "that's one part of it!" hint
+- Guess faster, score more. The drawer earns half of the guesser's points
+
+### 🧠 Quiz Duel
+Multiple-choice trivia, played head to head.
+
+- The room creator picks a category (General Knowledge, Science, Geography, History, Sports, Movies, Music and more), difficulty and number of questions
+- Both players answer the same question with **15 seconds** on the clock
+- 10 points for a correct answer plus up to 10 speed bonus points
+- Questions come from [Open Trivia DB](https://opentdb.com/) with a session token so they don't repeat. A built-in set is used if the service is unavailable
 
 ## How to play
 
@@ -66,9 +84,12 @@ Each game is a single self-contained HTML file with no build step and no backend
 | `bingo.html` | Bingo Duel |
 | `charades.html` | Act It Out |
 | `number.html` | Number Duel |
+| `twoclues.html` | Two Clues |
+| `quiz.html` | Quiz Duel |
 
 - **Peer-to-peer:** the two browsers connect directly over WebRTC using [PeerJS](https://peerjs.com/). The free PeerJS cloud server is used only to set up the connection; game data goes directly between players.
 - **One player runs each round:** the drawer or actor's browser runs the timer, checks guesses and keeps score, then syncs the state to the other player. In Bingo, both sides check their own lines after every call and agree on the winner. In Number Duel, each player's secret never leaves their browser until the game ends; their own browser scores the other player's guesses.
+- **No repeats:** word games deal from a shuffled deck saved in the browser. A word is not shown again, to either player, until the whole list has been used.
 - **Resolution independent drawing:** stroke coordinates are sent normalized (0–1), so drawings look the same on any screen size.
 
 ## Run locally

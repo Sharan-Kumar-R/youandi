@@ -129,15 +129,7 @@ const $ = s => document.querySelector(s);
 const PREFIX = 'doodleduel-act-';
 const ROUND_TIME = 90;
 const RESULT_TIME = 4000;
-const DECK = {
-  "Action": ["swimming","dancing","sleeping","cooking","driving","brushing teeth","climbing","fishing","skipping rope","sneezing","yawning","juggling","typing","painting","singing","crying","laughing","running late","taking a selfie","washing dishes","ironing clothes","jumping","boxing","rowing a boat","walking a dog","eating noodles","blowing bubbles","making pizza","texting","shaving"],
-  "Animal": ["monkey","elephant","kangaroo","penguin","snake","chicken","cat","dog","frog","crab","giraffe","lion","rabbit","horse","octopus","bird","fish","gorilla","duck","cow","bat","butterfly","spider","bear","dolphin","owl","turtle","crocodile"],
-  "Job": ["doctor","pilot","chef","teacher","police officer","firefighter","dentist","photographer","magician","waiter","barber","astronaut","farmer","singer","referee","plumber","traffic police","news reader","security guard","delivery person"],
-  "Sport": ["cricket","football","tennis","basketball","badminton","golf","bowling","skiing","surfing","boxing","yoga","weightlifting","karate","volleyball","archery","cycling","skating","table tennis"],
-  "Object": ["umbrella","phone","camera","guitar","toothbrush","hair dryer","scissors","ladder","balloon","kite","mirror","remote control","washing machine","laptop","headphones","vacuum cleaner","alarm clock","fan","chair","backpack"],
-  "Feeling": ["angry","scared","bored","excited","shy","confused","sleepy","proud","nervous","surprised","jealous","hungry","sick","cold","hot"],
-  "Thing": ["rain","thunder","earthquake","fire","wind","snow","volcano","rainbow","traffic jam","birthday party","haunted house","roller coaster","zombie","robot","superhero","ghost","pirate","mermaid","alien","statue"]
-};
+const DECK = {"Tamil Movie":["Baasha", "Thalapathi", "Nayakan", "Anniyan", "Enthiran", "Sivaji", "Ghilli", "Thuppakki", "Mersal", "Bigil", "Master", "Vikram", "Leo", "Jailer", "Kaithi", "Asuran", "Vada Chennai", "Super Deluxe", "96", "Alaipayuthey", "Roja", "Bombay", "Minnale", "Kaakha Kaakha", "Vettaiyaadu Vilaiyaadu", "Ghajini", "Vaaranam Aayiram", "Ayan", "Singam", "Mankatha", "Billa", "Vedalam", "Viswasam", "Valimai", "Thunivu", "Mugavari", "Vaali", "Indian", "Anbe Sivam", "Vettaiyan", "Pudhupettai", "Polladhavan", "Aadukalam", "Maari", "Velaiilla Pattadhari", "Kaaka Muttai", "Visaaranai", "Soorarai Pottru", "Jai Bhim", "Ponniyin Selvan", "Pariyerum Perumal", "Karnan", "Maanaadu", "Doctor", "Don", "Remo", "Kanchana", "Chandramukhi", "Padayappa", "Muthu", "Annamalai", "Kabali", "Kaala", "Petta", "Theri", "Kaththi", "Pokkiri", "Nanban", "Beast", "Varisu", "Sarkar", "Michael Madana Kama Rajan", "Apoorva Sagodharargal", "Avvai Shanmugi", "Thenali", "Panchathanthiram", "Vasool Raja MBBS", "Dasavathaaram", "Papanasam", "Vishwaroopam", "Unnaipol Oruvan", "Pithamagan", "Nandha", "Sethu", "Boys", "Gentleman", "Mudhalvan", "Ratsasan", "Thani Oruvan", "Kolamaavu Kokila", "Jigarthanda", "Soodhu Kavvum", "Pizza", "Mozhi", "Madras", "Attakathi", "Sarpatta Parambarai", "Maharaja", "Amaran", "Viduthalai", "Dada", "Vikram Vedha", "Anjathe", "Subramaniapuram", "Paruthiveeran", "Thiruvilaiyadal", "Enthiran 2.0", "Kanthaswamy", "Siruthai", "Saamy", "Dhool", "Thirumalai", "Run", "Sandakozhi"],"Action": ["swimming","dancing","sleeping","cooking","driving","brushing teeth","climbing a ladder","fishing","skipping rope","sneezing","yawning","juggling","typing","painting a wall","singing","crying","laughing","running late","taking a selfie","washing dishes","ironing clothes","jumping on a trampoline","boxing","rowing a boat","walking a dog","eating noodles","blowing bubbles","making pizza","texting","shaving","putting on makeup","tying shoelaces","opening a tight jar","changing a light bulb","flying a kite","riding a horse","milking a cow","chopping onions","peeling a banana","playing video games","taking a shower","doing laundry","sweeping the floor","building a snowman","carrying a heavy box","walking on ice","stepping on a Lego","eating spicy food","drinking hot tea","catching a fly","wrapping a gift","blowing out candles","losing your keys","missing the bus","waking up late","threading a needle","playing hide and seek","walking in high heels","falling asleep in class"],"Animal": ["monkey","elephant","kangaroo","penguin","snake","chicken","cat","dog","frog","crab","giraffe","lion","rabbit","horse","octopus","eagle","fish","gorilla","duck","cow","bat","butterfly","spider","bear","dolphin","owl","turtle","crocodile","peacock","flamingo","camel","sloth","snail","bee","mosquito","goat","pig","sheep","squirrel","mouse","shark","seal","ostrich","woodpecker","chameleon","zebra","rhino","hippo","parrot","scorpion","worm","T-rex","jellyfish","puppy"],"Job": ["doctor","pilot","chef","teacher","police officer","firefighter","dentist","photographer","magician","waiter","barber","astronaut","farmer","singer","referee","plumber","traffic police","news reader","security guard","delivery person","lifeguard","painter","carpenter","tailor","postman","nurse","scientist","librarian","judge","cashier","bus conductor","tour guide","fitness trainer","DJ","clown","mechanic","gardener","sculptor","orchestra conductor","detective","auctioneer","mime artist","zookeeper","window cleaner"],"Sport": ["cricket","football","tennis","basketball","badminton","golf","bowling","skiing","surfing","boxing","yoga","weightlifting","karate","volleyball","archery","cycling","skating","table tennis","swimming","diving","fencing","wrestling","kabaddi","horse riding","rock climbing","skateboarding","baseball","hockey","sumo wrestling","high jump","long jump","hurdles","javelin throw","rowing","snowboarding","darts"],"Object": ["umbrella","phone","camera","guitar","toothbrush","hair dryer","scissors","ladder","balloon","kite","mirror","remote control","washing machine","laptop","headphones","vacuum cleaner","alarm clock","ceiling fan","chair","backpack","microwave","typewriter","telescope","binoculars","hammer","broom","yo-yo","rubber band","stapler","pressure cooker","sewing machine","trampoline","swing","escalator","elevator","revolving door","vending machine","piggy bank","chewing gum","sunglasses","glue","slingshot","boomerang"],"Feeling": ["angry","scared","bored","excited","shy","confused","sleepy","proud","nervous","surprised","jealous","hungry","sick","cold","hot","disgusted","lazy","embarrassed","impatient","brave","guilty","sneaky","dizzy","grumpy","relieved","ticklish","stressed","overjoyed","suspicious"],"Character": ["zombie","robot","superhero","ghost","pirate","mermaid","alien","statue","vampire","mummy","wizard","witch","ninja","cowboy","king","queen","baby","grandpa","caveman","dinosaur","scarecrow","snowman","fairy","genie","dragon","knight","toddler","teenager","tourist","ballerina","bodybuilder","cheerleader","spy","rockstar","sleepwalker","Santa Claus"],"Scene": ["thunderstorm","earthquake","house on fire","strong wind","snowfall","volcano erupting","traffic jam","birthday party","haunted house","roller coaster","tsunami","tornado","sunrise","power cut","job interview","first day at school","exam hall","dentist appointment","airport security check","crowded train","movie theatre","rock concert","cricket match","haircut","getting an injection","camping trip","picnic with ants","stuck in an elevator","lost in the desert","stranded on an island","alien invasion","bank robbery","magic show","fashion show","cooking show","yoga class","karaoke night","fireworks show"],"Place": ["beach","gym","library","hospital","zoo","airport","kitchen","temple","circus","swimming pool","cinema","supermarket","school","jungle","desert","outer space","underwater","mountain top","bus stop","railway station","salon","bakery","playground","haunted castle","fire station"]};
 
 let peer = null, conn = null;
 let me = 'host', other = 'guest';
@@ -151,9 +143,19 @@ let pendingTurn = null, turnTimeout = null;
 function show(id){ document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id); }
 function toast(msg, ms=2500){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true, ms); }
 function send(m){ if(conn && conn.open) conn.send(m); }
-function norm(s){ return s.toLowerCase().replace(/[^a-z]/g,''); }
+function norm(s){ return s.toLowerCase().replace(/[^a-z0-9]/g,''); }
 function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
-function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function makeDeck(key, list){
+  const k='dd-used-'+key; let used=new Set();
+  try{ used=new Set(JSON.parse(localStorage.getItem(k)||'[]')); }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(k,JSON.stringify([...used])); }catch(e){} };
+  return {
+    pool(min){ let p=list.filter(w=>!used.has(w)); if(p.length<min){ used.clear(); save(); p=[...list]; } return shuffle(p); },
+    mark(...ws){ ws.forEach(w=>used.add(w)); save(); }
+  };
+}
+const deck = makeDeck('act', Object.entries(DECK).flatMap(([c,ws])=>ws.map(w=>c+'|'+w)));
 function code4(){ const a='ABCDEFGHJKMNPQRSTUVWXYZ'; let s=''; for(let i=0;i<4;i++) s+=a[Math.floor(Math.random()*a.length)]; return s; }
 function getName(){ const n=$('#name').value.trim() || (me==='host'?'Player 1':'Player 2'); try{localStorage.setItem('dd-name',n);}catch(e){} return n; }
 function lev(a,b){
@@ -239,8 +241,9 @@ function beginTurn(a,r){
   $('#roundNo').textContent=round;
   $('#guessRow').hidden = actor===me;
   if(actor===me){
-    const cats=Object.keys(DECK).sort(()=>Math.random()-.5).slice(0,3);
-    const opts=cats.map(c=>({c,w:pick(DECK[c])}));
+    const opts=[], seen=new Set();
+    for(const it of deck.pool(3)){ const [c,w]=it.split('|'); if(seen.has(c)) continue; seen.add(c); opts.push({c,w}); if(opts.length===3) break; }
+    deck.mark(...opts.map(o=>o.c+'|'+o.w));
     setStage(`<h2>Your turn to act 🎭</h2><p>Pick one. Only you can see these.</p><div class="choices">${opts.map((o,i)=>`<button class="btn" data-i="${i}"><span>${esc(o.w)}</span><small>${esc(o.c)}</small></button>`).join('')}</div>`);
     $('#stage').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ const o=opts[+b.dataset.i]; pickWord(o.w,o.c); });
   } else {
@@ -278,7 +281,7 @@ function handleGuess(text){
   if(phase!=='acting' || actor!==me) return;
   const g=norm(text), w=norm(word);
   if(!g) return;
-  if(g===w){ endRound(true); return; }
+  if(g===w || (cat==='Tamil Movie' && w.length>5 && lev(g,w)<=2)){ endRound(true); return; }
   addFeed(`${partnerName}: ${text}`);
   if(w.length>3 && lev(g,w)<=1) send({t:'close',text});
 }
@@ -302,7 +305,7 @@ function endRound(guessed){
 }
 
 function handleEnd(m){
-  phase='result'; clearInterval(timerId);
+  phase='result'; clearInterval(timerId); deck.mark(m.cat+'|'+m.word);
   scores=m.scores; updateScores(); setGuessEnabled(false);
   const iActed=m.actor===me;
   let title, line;

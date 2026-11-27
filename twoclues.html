@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Two Clues</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#f6f0ff;--card:#ffffff;--ink:#2b2d42;--muted:#8a8da3;--line:#e5d9fb;
+  --accent:#9b5de5;--accent-2:#f15bb5;--good:#2ec4b6;--bad:#ef476f;--warn:#f5a300;
+  --shadow:0 6px 24px rgba(155,93,229,.15);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Fredoka",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:680px;margin:0 auto;padding:16px}
+h1{font-size:2.4rem;margin:8px 0 4px;text-align:center}
+h1 span{color:var(--accent)}
+.sub{text-align:center;color:var(--muted);margin:0 0 24px}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-weight:500;margin-bottom:4px}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+label{display:block;font-weight:500;margin-bottom:6px}
+.inp{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;outline:none;font-size:1rem}
+.inp:focus{border-color:var(--accent)}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:1rem;transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center}
+.row .inp{flex:1}
+.or{text-align:center;color:var(--muted);margin:14px 0}
+.code{font-size:3rem;font-weight:700;letter-spacing:.3em;text-align:center;color:var(--accent);margin:8px 0}
+.center{text-align:center}
+.dots::after{content:"";animation:dots 1.4s infinite}
+@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.score{background:var(--card);border-radius:14px;padding:8px 12px;box-shadow:var(--shadow);min-width:96px}
+.score small{display:block;color:var(--muted);font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.score b{font-size:1.3rem}
+.timer{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.3rem;background:conic-gradient(var(--accent) var(--p,100%),var(--line) 0);position:relative;flex:none}
+.timer::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--bg)}
+.timer span{position:relative}
+.timer.low span{color:var(--bad)}
+.status{text-align:center;font-size:1.15rem;font-weight:600;min-height:1.8rem;margin:4px 0 10px}
+.status small{display:block;font-weight:400;color:var(--muted);font-size:.85rem}
+.word{color:var(--accent);letter-spacing:.05em}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.padbox{display:flex;flex-direction:column;gap:6px}
+.padlbl{text-align:center;font-weight:600;font-size:.95rem}
+.padlbl span{color:var(--accent-2)}
+.pad{position:relative;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);background:#fff;aspect-ratio:1;border:3px solid transparent}
+.pad.active{border-color:var(--accent)}
+.pad canvas{display:block;width:100%;height:100%;touch-action:none}
+.pad.ro canvas{cursor:default}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.sz{width:34px;height:34px;border-radius:10px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.sz i{display:block;border-radius:50%;background:var(--ink)}
+.sz.on{border-color:var(--ink)}
+.tbtn{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:500}
+.tbtn.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.spacer{flex:1}
+.blanks{text-align:center;font-size:1.4rem;font-weight:600;letter-spacing:.2em;margin:10px 0 4px}
+.blanks small{display:block;letter-spacing:normal;font-size:.85rem;color:var(--muted);font-weight:400}
+.feed{background:var(--card);border-radius:16px;box-shadow:var(--shadow);height:110px;overflow-y:auto;padding:10px 12px;margin:10px 0}
+.feed div{padding:3px 0;border-bottom:1px dashed var(--line)}
+.feed .sys{color:var(--muted);font-style:italic}
+.feed .ok{color:var(--good);font-weight:600}
+.feed .close{color:var(--warn);font-weight:600}
+.modal{position:fixed;inset:0;background:rgba(43,45,66,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal .card{max-width:440px;width:100%;text-align:center;margin:0}
+.modal h2{margin:0 0 10px;font-size:1.6rem}
+.res{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg);margin:8px 0;text-align:left}
+.res b{font-size:1.2rem;color:var(--accent)}
+.res small{color:var(--muted);display:block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:10;max-width:90vw;text-align:center}
+.foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="lobby" class="screen">
+    <a href="./" class="back">&larr; All games</a>
+    <h1>Two <span>Clues</span></h1>
+    <p class="sub">Draw two clues to a word. Guess theirs from two drawings ✌️</p>
+    <div class="card">
+      <label for="name">Your name</label>
+      <input id="name" class="inp" maxlength="16" placeholder="e.g. Sunshine">
+    </div>
+    <div class="card">
+      <button id="createBtn" class="btn" style="width:100%">Create a room</button>
+      <div class="or">or join a friend</div>
+      <div class="row">
+        <input id="joinCode" class="inp" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.2em">
+        <button id="joinBtn" class="btn alt">Join</button>
+      </div>
+    </div>
+    <div class="card" style="color:var(--muted);font-size:.9rem">
+      <b style="color:var(--ink)">How it works</b><br>
+      You each get a secret two-part word, like <b>SUN + FLOWER</b>. Draw one clue for each part at the same time.
+      Then swap and guess each other's word from the two drawings. No letters allowed!
+    </div>
+  </section>
+
+  <section id="wait" class="screen" hidden>
+    <h1>Two <span>Clues</span></h1>
+    <div class="card center">
+      <p>Send this code to your friend</p>
+      <div class="code" id="roomCode">----</div>
+      <button id="copyBtn" class="btn ghost">Copy invite link</button>
+      <p class="dots" style="margin-top:18px;color:var(--muted)">Waiting for player 2</p>
+    </div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <div class="top">
+      <div class="score"><small id="meName">You</small><b id="meScore">0</b></div>
+      <div class="center">
+        <div class="timer" id="timer"><span id="timeText">--</span></div>
+        <small style="color:var(--muted)">Round <span id="roundNo">1</span></small>
+      </div>
+      <div class="score" style="text-align:right"><small id="themName">Player 2</small><b id="themScore">0</b></div>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="pads">
+      <div class="padbox"><div class="padlbl" id="lbl1">Clue 1</div><div class="pad" id="pad1"><canvas></canvas></div></div>
+      <div class="padbox"><div class="padlbl" id="lbl2">Clue 2</div><div class="pad" id="pad2"><canvas></canvas></div></div>
+    </div>
+    <div class="tools" id="tools">
+      <div id="colors" class="row" style="flex-wrap:wrap;gap:6px"></div>
+      <div id="sizes" class="row" style="gap:6px"></div>
+      <button class="tbtn" id="eraserBtn">Eraser</button>
+      <button class="tbtn" id="undoBtn">Undo</button>
+      <button class="tbtn" id="clearBtn">Clear</button>
+      <span class="spacer"></span>
+      <button class="btn" id="doneBtn">Done ✓</button>
+    </div>
+    <div id="guessArea" hidden>
+      <div class="blanks" id="blanks"></div>
+      <div class="feed" id="feed"></div>
+      <div class="row">
+        <input id="guess" class="inp" placeholder="Type your guess..." autocomplete="off">
+        <button id="guessBtn" class="btn">Guess</button>
+      </div>
+      <div class="center" style="margin-top:8px"><button class="tbtn" id="giveUpBtn">Give up</button></div>
+    </div>
+    <p class="foot">No letters or numbers in your drawings ✌️</p>
+  </section>
+
+</div>
+<div class="modal" id="modal" hidden><div class="card" id="modalCard"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const PREFIX = 'doodleduel-two-';
+const DRAW_TIME = 75;
+const GUESS_TIME = 45;
+const NEXT_DELAY = 6000;
+const PAIRS = ["sun|flower","rain|bow","star|fish","foot|ball","cup|cake","fire|fly","butter|fly","snow|man","tooth|brush","key|board","door|bell","pan|cake","pop|corn","ear|ring","book|shelf","mail|box","light|house","jelly|fish","sea|horse","cow|boy","cat|fish","dragon|fly","horse|shoe","sun|glasses","rain|coat","snow|ball","snow|flake","fire|man","fire|works","fire|place","bed|room","bath|tub","hand|bag","sand|castle","moon|light","sun|set","sun|rise","star|light","water|melon","pine|apple","straw|berry","blue|berry","egg|plant","pea|nut","cheese|cake","hot|dog","cup|board","arm|chair","wheel|chair","gold|fish","sword|fish","bull|dog","lady|bug","bee|hive","bird|house","dog|house","tree|house","green|house","eye|brow","eye|ball","foot|print","hand|shake","back|pack","head|phones","note|book","air|plane","tooth|paste","hair|brush","hair|cut","finger|print","rattle|snake","space|ship","battle|ship","life|boat","sail|boat","tea|pot","tea|cup","door|mat","bed|bug","sun|burn","key|hole","key|chain","hour|glass","wrist|watch","fish|bowl","fish|hook","rain|drop","water|fall","snow|board","skate|board","surf|board","black|board","paint|brush","honey|bee","honey|comb","spider|web","bow|tie","neck|tie","sea|shell","sea|weed","sea|lion","pony|tail","pig|tail","bird|cage","rock|star","lip|stick","chop|stick","drum|stick","candle|stick","match|box","tool|box","lunch|box","sand|box","eye|patch","police|man","mail|man","fire|truck","ice|skate","wind|mill","cart|wheel","rain|forest","camp|fire","flash|light","spot|light","head|light","gum|ball","basket|ball","hand|ball","tooth|pick","pick|axe","egg|shell","nut|shell","turtle|neck","bottle|neck","horse|fly","pin|wheel","snow|storm","sun|beam","moon|walk","pan|handle","hand|cuffs","pin|ball","ice|berg","star|dust","tug|boat","bed|sheet","fruit|cake","corn|flakes","blood|hound","fire|ball","eye|glasses","rain|boots","sun|hat","goal|keeper","bat|man","bird|bath","wall|paper","tent|peg","cake|walk"];
+const COLORS = ["#2b2d42","#ef476f","#ff9f1c","#ffd166","#06d6a0","#118ab2","#9b5de5","#8d5524"];
+const SIZES = [3,7,14];
+
+function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function makeDeck(key, list){
+  const k='dd-used-'+key; let used=new Set();
+  try{ used=new Set(JSON.parse(localStorage.getItem(k)||'[]')); }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(k,JSON.stringify([...used])); }catch(e){} };
+  return {
+    pool(min){ let p=list.filter(w=>!used.has(w)); if(p.length<min){ used.clear(); save(); p=[...list]; } return shuffle(p); },
+    mark(...ws){ ws.forEach(w=>used.add(w)); save(); }
+  };
+}
+const deck = makeDeck('twoclues', PAIRS);
+
+let peer = null, conn = null;
+let me = 'host', other = 'guest';
+let myName = '', partnerName = 'Player 2';
+let scores = {host:0, guest:0};
+let round = 0, phase = 'idle', timeLeft = 0, timerId = null, nextTimer = null;
+let myWord = null, theirLens = null, theirArt = null, theirWord = null;
+let myDone = false, myFin = false, themFin = false, theirSolved = false, iSolved = false;
+let color = COLORS[0], size = SIZES[1], erasing = false, lastPad = null;
+
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id); if(id==='game') pads.forEach(p=>p.resize()); }
+function toast(msg, ms=2500){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true, ms); }
+function send(m){ if(conn && conn.open) conn.send(m); }
+function norm(s){ return s.toLowerCase().replace(/[^a-z]/g,''); }
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function code4(){ const a='ABCDEFGHJKMNPQRSTUVWXYZ'; let s=''; for(let i=0;i<4;i++) s+=a[Math.floor(Math.random()*a.length)]; return s; }
+function getName(){ const n=$('#name').value.trim() || (me==='host'?'Player 1':'Player 2'); try{localStorage.setItem('dd-name',n);}catch(e){} return n; }
+function lev(a,b){
+  const m=a.length,n=b.length; const d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);
+  for(let j=1;j<=n;j++) d[0][j]=j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+
+function makePad(box){
+  const cv=box.querySelector('canvas'), ctx=cv.getContext('2d');
+  const pad={box,cv,ctx,strokes:[],editable:false,current:null};
+  const px=p=>[p[0]*cv.width,p[1]*cv.height];
+  const lw=st=>st.s*cv.width/300;
+  pad.dot=st=>{ const [x,y]=px(st.pts[0]); ctx.fillStyle=st.c; ctx.beginPath(); ctx.arc(x,y,lw(st)/2,0,Math.PI*2); ctx.fill(); };
+  pad.seg=(st,a,b)=>{ const [x0,y0]=px(a),[x1,y1]=px(b); ctx.strokeStyle=st.c; ctx.lineWidth=lw(st); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke(); };
+  pad.redraw=()=>{ ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height); for(const st of pad.strokes){ pad.dot(st); for(let i=1;i<st.pts.length;i++) pad.seg(st,st.pts[i-1],st.pts[i]); } };
+  pad.resize=()=>{ const r=cv.getBoundingClientRect(); if(!r.width) return; const d=window.devicePixelRatio||1; cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d); pad.redraw(); };
+  pad.set=(strokes,editable)=>{ pad.strokes=strokes; pad.editable=editable; box.classList.toggle('ro',!editable); pad.redraw(); };
+  const pos=e=>{ const r=cv.getBoundingClientRect(); return [+((e.clientX-r.left)/r.width).toFixed(4), +((e.clientY-r.top)/r.height).toFixed(4)]; };
+  cv.addEventListener('pointerdown',e=>{
+    if(!pad.editable) return;
+    cv.setPointerCapture(e.pointerId);
+    setActive(pad);
+    pad.current={c:erasing?'#ffffff':color,s:erasing?Math.max(size,14):size,pts:[pos(e)]};
+    pad.strokes.push(pad.current); pad.dot(pad.current);
+  });
+  cv.addEventListener('pointermove',e=>{
+    if(!pad.current || !pad.editable) return;
+    const p=pos(e), a=pad.current.pts[pad.current.pts.length-1];
+    if(Math.abs(p[0]-a[0])+Math.abs(p[1]-a[1])<0.003) return;
+    pad.current.pts.push(p); pad.seg(pad.current,a,p);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev,()=>{ pad.current=null; }));
+  return pad;
+}
+const pads=[makePad($('#pad1')), makePad($('#pad2'))];
+function setActive(p){ lastPad=p; pads.forEach(x=>x.box.classList.toggle('active', x===p && p.editable)); }
+
+function createRoom(){
+  me='host'; other='guest'; myName=getName();
+  const code=code4();
+  peer=new Peer(PREFIX+code);
+  peer.on('open',()=>{
+    $('#roomCode').textContent=code;
+    $('#copyBtn').onclick=()=>{
+      const link=location.origin+location.pathname+'?room='+code;
+      if(navigator.share) navigator.share({title:'Two Clues',text:'Join my Two Clues game! Code: '+code,url:link}).catch(()=>{});
+      else navigator.clipboard.writeText(link).then(()=>toast('Link copied!'),()=>toast(link,6000));
+    };
+    show('wait');
+  });
+  peer.on('connection',c=>{ if(conn){ c.on('open',()=>c.close()); return; } setupConn(c); });
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){ peer.destroy(); createRoom(); }
+    else toast('Connection problem: '+e.type);
+  });
+}
+
+function joinRoom(){
+  const code=$('#joinCode').value.trim().toUpperCase();
+  if(code.length!==4){ toast('Enter the 4-letter code'); return; }
+  me='guest'; other='host'; myName=getName();
+  $('#joinBtn').disabled=true; $('#joinBtn').textContent='...';
+  peer=new Peer();
+  peer.on('open',()=>setupConn(peer.connect(PREFIX+code,{reliable:true})));
+  peer.on('error',e=>{
+    $('#joinBtn').disabled=false; $('#joinBtn').textContent='Join';
+    toast(e.type==='peer-unavailable'?'Room not found. Check the code.':'Connection problem: '+e.type);
+  });
+}
+
+function setupConn(c){
+  conn=c;
+  c.on('open',()=>send({t:'hello',name:myName}));
+  c.on('data',onMsg);
+  c.on('close',partnerLeft);
+  c.on('error',partnerLeft);
+}
+
+function partnerLeft(){
+  if(phase==='left') return;
+  phase='left'; clearInterval(timerId); clearTimeout(nextTimer);
+  openModal(`<h2>${esc(partnerName)} left 😢</h2><p style="color:var(--muted)">The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`);
+}
+
+function onMsg(m){
+  switch(m.t){
+    case 'hello':
+      partnerName=m.name||'Player 2';
+      show('game');
+      if(me==='host') hostStartRound(1);
+      break;
+    case 'round': beginRound(m.r); break;
+    case 'lens': theirLens=m.lens; deck.mark(m.key); render(); break;
+    case 'tick': timeLeft=m.time; renderTimer(); break;
+    case 'stop': finishDrawing(); break;
+    case 'art': theirArt=m.art; if(me==='host') hostMaybeGuess(); break;
+    case 'gp': beginGuess(); break;
+    case 'guess': answerGuess(m.text); break;
+    case 'gres': gotGuessResult(m); break;
+    case 'fin': themFin=true; render(); if(me==='host') hostMaybeEnd(); break;
+    case 'end': onEnd(); break;
+    case 'reveal': theirWord=m.word; showResult(); break;
+  }
+}
+
+function hostStartRound(r){ send({t:'round',r}); beginRound(r); }
+
+function beginRound(r){
+  closeModal(); clearTimeout(nextTimer);
+  round=r; phase='draw';
+  const pick=deck.pool(1)[0]; deck.mark(pick);
+  myWord=pick.split('|');
+  theirLens=null; theirArt=null; theirWord=null;
+  myDone=false; myFin=false; themFin=false; theirSolved=false; iSolved=false;
+  send({t:'lens',lens:myWord.map(p=>p.length),key:pick});
+  $('#roundNo').textContent=round;
+  $('#feed').innerHTML='';
+  pads.forEach(p=>p.set([],true));
+  setActive(pads[0]);
+  $('#lbl1').innerHTML=`Clue 1: <span>${esc(myWord[0].toUpperCase())}</span>`;
+  $('#lbl2').innerHTML=`Clue 2: <span>${esc(myWord[1].toUpperCase())}</span>`;
+  if(me==='host') startTimer(DRAW_TIME, ()=>{ send({t:'stop'}); finishDrawing(); });
+  else { timeLeft=DRAW_TIME; renderTimer(); }
+  render();
+}
+
+function startTimer(t, onZero){
+  clearInterval(timerId); timeLeft=t; renderTimer();
+  timerId=setInterval(()=>{
+    timeLeft--; send({t:'tick',time:timeLeft}); renderTimer();
+    if(timeLeft<=0){ clearInterval(timerId); onZero(); }
+  },1000);
+}
+
+function finishDrawing(){
+  if(myDone || phase!=='draw') return;
+  myDone=true; phase='waitdraw';
+  pads.forEach(p=>{ p.editable=false; p.box.classList.add('ro'); p.box.classList.remove('active'); });
+  send({t:'art',art:pads.map(p=>p.strokes)});
+  render();
+  if(me==='host') hostMaybeGuess();
+}
+
+function hostMaybeGuess(){
+  if(!myDone || !theirArt || phase!=='waitdraw') return;
+  clearInterval(timerId);
+  send({t:'gp'}); beginGuess();
+  startTimer(GUESS_TIME, hostEnd);
+}
+
+function beginGuess(){
+  phase='guess';
+  pads[0].set(theirArt?theirArt[0]:[],false);
+  pads[1].set(theirArt?theirArt[1]:[],false);
+  $('#lbl1').textContent='Their clue 1'; $('#lbl2').textContent='Their clue 2';
+  if(me!=='host'){ timeLeft=GUESS_TIME; renderTimer(); }
+  addFeed(`Guess ${partnerName}'s word from these two drawings!`,'sys');
+  render();
+  $('#guess').focus({preventScroll:true});
+}
+
+function submitGuess(){
+  const inp=$('#guess'), text=inp.value.trim();
+  if(!text || phase!=='guess' || myFin) return;
+  inp.value=''; addFeed(`You: ${text}`);
+  send({t:'guess',text});
+}
+
+function answerGuess(text){
+  if(phase!=='guess' || theirSolved) return;
+  const g=norm(text), w=norm(myWord.join(''));
+  if(g===w){
+    theirSolved=true;
+    const gp=20+Math.round(80*Math.max(0,timeLeft)/GUESS_TIME), dp=Math.round(gp/2);
+    scores[other]+=gp; scores[me]+=dp;
+    send({t:'gres',ok:true,text,gp,dp});
+    addFeed(`${partnerName} guessed your word! +${dp} for you`,'ok');
+    render(); return;
+  }
+  const part=myWord.find(p=>norm(p)===g);
+  const close=w.length>3 && lev(g,w)<=1;
+  send({t:'gres',ok:false,text,part:part||null,close});
+}
+
+function gotGuessResult(m){
+  if(m.ok){
+    iSolved=true; myFin=true;
+    scores[me]+=m.gp; scores[other]+=m.dp;
+    addFeed(`Correct! "${m.text}" +${m.gp}`,'ok');
+    send({t:'fin'});
+    render();
+    if(me==='host') hostMaybeEnd();
+    return;
+  }
+  if(m.part) addFeed(`"${m.part}" is one part of it! Now the full word`,'close');
+  else if(m.close) addFeed(`"${m.text}" is so close!`,'close');
+}
+
+function giveUp(){
+  if(phase!=='guess' || myFin) return;
+  myFin=true; send({t:'fin'}); addFeed('You gave up','sys'); render();
+  if(me==='host') hostMaybeEnd();
+}
+
+function hostMaybeEnd(){ if(myFin && themFin) hostEnd(); }
+function hostEnd(){
+  if(phase!=='guess') return;
+  clearInterval(timerId);
+  send({t:'end'}); onEnd();
+  nextTimer=setTimeout(()=>hostStartRound(round+1), NEXT_DELAY);
+}
+
+function onEnd(){
+  if(phase==='result') return;
+  phase='result'; clearInterval(timerId);
+  send({t:'reveal',word:myWord});
+  render(); showResult();
+}
+
+function showResult(){
+  if(phase!=='result') return;
+  const mine=myWord.map(p=>p.toUpperCase()).join(' + ');
+  const theirs=theirWord?theirWord.map(p=>p.toUpperCase()).join(' + '):'…';
+  openModal(`<h2>Round ${round} results</h2>
+    <div class="res"><div><small>Your word</small><b>${esc(mine)}</b></div><div>${theirSolved?'✅ '+esc(partnerName)+' got it':'❌ not guessed'}</div></div>
+    <div class="res"><div><small>${esc(partnerName)}'s word</small><b>${esc(theirs)}</b></div><div>${iSolved?'✅ you got it':'❌ not guessed'}</div></div>
+    <p class="dots" style="color:var(--muted)">Next round</p>`);
+}
+
+function openModal(html){ $('#modalCard').innerHTML=html; $('#modal').hidden=false; }
+function closeModal(){ $('#modal').hidden=true; }
+
+function addFeed(text,cls){ const f=$('#feed'), d=document.createElement('div'); d.textContent=text; if(cls) d.className=cls; f.appendChild(d); f.scrollTop=f.scrollHeight; }
+
+function renderTimer(){
+  const t=Math.max(0,timeLeft), total=phase==='guess'?GUESS_TIME:DRAW_TIME;
+  const active=phase==='draw'||phase==='waitdraw'||phase==='guess';
+  $('#timeText').textContent=active?t:'--';
+  $('#timer').style.setProperty('--p',(active?t/total*100:100)+'%');
+  $('#timer').classList.toggle('low',active&&t<=10);
+}
+
+function render(){
+  $('#meName').textContent=myName+' (you)'; $('#themName').textContent=partnerName;
+  $('#meScore').textContent=scores[me]; $('#themScore').textContent=scores[other];
+  const st=$('#status');
+  if(phase==='draw') st.innerHTML=`Draw <span class="word">${esc(myWord[0].toUpperCase())}</span> + <span class="word">${esc(myWord[1].toUpperCase())}</span><small>One clue per box. Tap Done when finished</small>`;
+  else if(phase==='waitdraw') st.innerHTML=`<span class="dots">Waiting for ${esc(partnerName)} to finish drawing</span>`;
+  else if(phase==='guess') st.innerHTML = myFin ? (iSolved?'You got it! 🎉':'You gave up') + `<small>${theirSolved?esc(partnerName)+' got yours too':'<span class="dots">'+esc(partnerName)+' is still guessing</span>'}</small>` : `What's ${esc(partnerName)}'s word?<small>${theirSolved?esc(partnerName)+' already guessed yours!':'Your word: '+esc(myWord.join('').toUpperCase())}</small>`;
+  else if(phase==='result') st.innerHTML='Round over';
+  $('#tools').hidden = phase!=='draw';
+  $('#guessArea').hidden = phase!=='guess' && phase!=='result';
+  $('#guess').disabled = $('#guessBtn').disabled = $('#giveUpBtn').disabled = phase!=='guess' || myFin;
+  if(theirLens){
+    const b=theirLens.map(n=>Array(n).fill('_').join(' ')).join('&nbsp;&nbsp;+&nbsp;&nbsp;');
+    $('#blanks').innerHTML=`${b}<small>${theirLens[0]} + ${theirLens[1]} letters, one word</small>`;
+  }
+  renderTimer();
+}
+
+function buildTools(){
+  const cbox=$('#colors');
+  COLORS.forEach((c,i)=>{
+    const b=document.createElement('button'); b.className='sw'+(i===0?' on':''); b.style.background=c;
+    b.onclick=()=>{ color=c; erasing=false; $('#eraserBtn').classList.remove('on'); cbox.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b)); };
+    cbox.appendChild(b);
+  });
+  const sbox=$('#sizes');
+  SIZES.forEach((s,i)=>{
+    const b=document.createElement('button'); b.className='sz'+(i===1?' on':'');
+    b.innerHTML=`<i style="width:${s+2}px;height:${s+2}px"></i>`;
+    b.onclick=()=>{ size=s; sbox.querySelectorAll('.sz').forEach(x=>x.classList.toggle('on',x===b)); };
+    sbox.appendChild(b);
+  });
+  $('#eraserBtn').onclick=()=>{ erasing=!erasing; $('#eraserBtn').classList.toggle('on',erasing); };
+  $('#undoBtn').onclick=()=>{ if(phase==='draw' && lastPad && lastPad.strokes.length){ lastPad.strokes.pop(); lastPad.redraw(); } };
+  $('#clearBtn').onclick=()=>{ if(phase==='draw' && lastPad){ lastPad.strokes=[]; lastPad.redraw(); } };
+  $('#doneBtn').onclick=finishDrawing;
+}
+
+$('#createBtn').onclick=createRoom;
+$('#joinBtn').onclick=joinRoom;
+$('#joinCode').addEventListener('keydown',e=>{ if(e.key==='Enter') joinRoom(); });
+$('#guessBtn').onclick=submitGuess;
+$('#guess').addEventListener('keydown',e=>{ if(e.key==='Enter') submitGuess(); });
+$('#giveUpBtn').onclick=giveUp;
+window.addEventListener('resize',()=>pads.forEach(p=>p.resize()));
+window.addEventListener('beforeunload',()=>{ if(peer) peer.destroy(); });
+
+buildTools();
+try{ const n=localStorage.getItem('dd-name'); if(n) $('#name').value=n; }catch(e){}
+const roomParam=new URLSearchParams(location.search).get('room');
+if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join ✌️',4000); }
+</script>
+</body>
+</html>

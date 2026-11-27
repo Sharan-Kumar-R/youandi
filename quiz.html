@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Quiz Duel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#eefaff;--card:#ffffff;--ink:#2b2d42;--muted:#8a8da3;--line:#cfeaf6;
+  --accent:#0096c7;--accent-2:#ff9f1c;--good:#22b573;--bad:#ef476f;
+  --shadow:0 6px 24px rgba(0,150,199,.15);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Fredoka",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:600px;margin:0 auto;padding:16px}
+h1{font-size:2.4rem;margin:8px 0 4px;text-align:center}
+h1 span{color:var(--accent)}
+.sub{text-align:center;color:var(--muted);margin:0 0 24px}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-weight:500;margin-bottom:4px}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+label{display:block;font-weight:500;margin-bottom:6px}
+.inp{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;outline:none;font-size:1rem}
+.inp:focus{border-color:var(--accent)}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:1rem;transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center}
+.row .inp{flex:1}
+.or{text-align:center;color:var(--muted);margin:14px 0}
+.code{font-size:3rem;font-weight:700;letter-spacing:.3em;text-align:center;color:var(--accent);margin:8px 0}
+.center{text-align:center}
+.dots::after{content:"";animation:dots 1.4s infinite}
+@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.score{background:var(--card);border-radius:14px;padding:8px 12px;box-shadow:var(--shadow);min-width:100px}
+.score small{display:block;color:var(--muted);font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.score b{font-size:1.3rem}
+.score .st{font-size:.75rem;color:var(--good);min-height:1em}
+.timer{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.3rem;background:conic-gradient(var(--accent) var(--p,100%),var(--line) 0);position:relative;flex:none}
+.timer::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--bg)}
+.timer span{position:relative}
+.timer.low span{color:var(--bad)}
+.set{display:grid;gap:12px}
+.set select{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.set select:disabled{opacity:.7}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:600;cursor:pointer}
+.chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips button:disabled{cursor:default}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:6px}
+.qcard{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:20px;font-size:1.25rem;font-weight:600;line-height:1.35;min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px 16px;text-align:left;font-size:1.05rem;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:12px;transition:transform .08s}
+.opt:active{transform:scale(.98)}
+.opt .k{width:30px;height:30px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:700;flex:none}
+.opt .tags{margin-left:auto;display:flex;gap:4px;font-size:.75rem}
+.opt .tags span{background:var(--ink);color:#fff;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.opt.mine{border-color:var(--accent);background:#e6f6fc}
+.opt.right{border-color:var(--good);background:#dcf7e9}
+.opt.wrong{border-color:var(--bad);background:#fde3ea}
+.opt:disabled{cursor:default;color:inherit}
+.msg{text-align:center;font-weight:600;margin:12px 0;min-height:1.5em}
+.final{text-align:center}
+.final h2{font-size:2rem;margin:0 0 6px}
+.final .big{display:flex;justify-content:space-around;margin:16px 0}
+.final .big div b{display:block;font-size:2.4rem;color:var(--accent)}
+.final .big div small{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:10;max-width:90vw;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(43,45,66,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal .card{max-width:420px;width:100%;text-align:center;margin:0}
+.foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="lobby" class="screen">
+    <a href="./" class="back">&larr; All games</a>
+    <h1>Quiz <span>Duel</span></h1>
+    <p class="sub">Same question, four options. Fastest right answer wins 🧠</p>
+    <div class="card">
+      <label for="name">Your name</label>
+      <input id="name" class="inp" maxlength="16" placeholder="e.g. Sunshine">
+    </div>
+    <div class="card">
+      <button id="createBtn" class="btn" style="width:100%">Create a room</button>
+      <div class="or">or join a friend</div>
+      <div class="row">
+        <input id="joinCode" class="inp" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.2em">
+        <button id="joinBtn" class="btn alt">Join</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="wait" class="screen" hidden>
+    <h1>Quiz <span>Duel</span></h1>
+    <div class="card center">
+      <p>Send this code to your friend</p>
+      <div class="code" id="roomCode">----</div>
+      <button id="copyBtn" class="btn ghost">Copy invite link</button>
+      <p class="dots" style="margin-top:18px;color:var(--muted)">Waiting for player 2</p>
+    </div>
+  </section>
+
+  <section id="setup" class="screen" hidden>
+    <h1>Quiz <span>Duel</span></h1>
+    <div class="card set">
+      <div><label>Category</label><select id="cat"></select></div>
+      <div><label>Difficulty</label><div class="chips" id="diff"></div></div>
+      <div><label>Questions</label><div class="chips" id="count"></div></div>
+      <button class="btn" id="startBtn">Start quiz</button>
+      <p class="center" id="setupNote" style="color:var(--muted);margin:0"></p>
+    </div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <div class="top">
+      <div class="score"><small id="meName">You</small><b id="meScore">0</b><div class="st" id="meSt"></div></div>
+      <div class="timer" id="timer"><span id="timeText">--</span></div>
+      <div class="score" style="text-align:right"><small id="themName">Player 2</small><b id="themScore">0</b><div class="st" id="themSt"></div></div>
+    </div>
+    <div class="qmeta"><span id="qNo"></span><span id="qCat"></span></div>
+    <div class="qcard" id="qText"></div>
+    <div class="opts" id="opts"></div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <section id="final" class="screen" hidden>
+    <div class="card final" id="finalCard"></div>
+  </section>
+
+</div>
+<div class="modal" id="modal" hidden><div class="card" id="modalCard"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const PREFIX = 'doodleduel-quiz-';
+const Q_TIME = 15;
+const REVEAL_TIME = 3500;
+const CATS = [["","Any category"],["9","General Knowledge"],["17","Science & Nature"],["22","Geography"],["23","History"],["21","Sports"],["11","Movies"],["12","Music"],["27","Animals"],["18","Computers"],["10","Books"],["15","Video Games"],["20","Mythology"],["14","Television"]];
+const DIFFS = [["","Mixed"],["easy","Easy"],["medium","Medium"],["hard","Hard"]];
+const COUNTS = [5,10,15,20];
+const BACKUP = [
+["What is the largest planet in our solar system?","Jupiter",["Saturn","Earth","Neptune"]],
+["How many continents are there on Earth?","7",["5","6","8"]],
+["What is the capital of Australia?","Canberra",["Sydney","Melbourne","Perth"]],
+["Which gas do plants absorb from the air?","Carbon dioxide",["Oxygen","Nitrogen","Helium"]],
+["What is the chemical symbol for gold?","Au",["Ag","Gd","Go"]],
+["Which is the longest river in the world?","Nile",["Amazon","Yangtze","Ganga"]],
+["How many players are on a cricket team on the field?","11",["10","9","12"]],
+["Who painted the Mona Lisa?","Leonardo da Vinci",["Michelangelo","Pablo Picasso","Vincent van Gogh"]],
+["What is the smallest prime number?","2",["1","3","0"]],
+["Which planet is known as the Red Planet?","Mars",["Venus","Jupiter","Mercury"]],
+["What is the national animal of India?","Tiger",["Lion","Elephant","Peacock"]],
+["How many sides does a hexagon have?","6",["5","7","8"]],
+["Which ocean is the largest?","Pacific",["Atlantic","Indian","Arctic"]],
+["What is the boiling point of water at sea level in Celsius?","100",["90","110","120"]],
+["Which country is home to the kangaroo?","Australia",["New Zealand","South Africa","Brazil"]],
+["What is the hardest natural substance?","Diamond",["Iron","Quartz","Granite"]],
+["Which language has the most native speakers?","Mandarin Chinese",["English","Spanish","Hindi"]],
+["In which city is the Eiffel Tower?","Paris",["London","Rome","Berlin"]],
+["What do bees make?","Honey",["Milk","Silk","Wax paper"]],
+["How many hours are in two days?","48",["24","36","72"]],
+["Which organ pumps blood around the body?","Heart",["Lungs","Liver","Kidney"]],
+["What is the capital of Japan?","Tokyo",["Kyoto","Osaka","Seoul"]],
+["Which instrument has 88 keys?","Piano",["Guitar","Violin","Flute"]],
+["What is the fastest land animal?","Cheetah",["Lion","Horse","Leopard"]],
+["Who wrote 'Romeo and Juliet'?","William Shakespeare",["Charles Dickens","Jane Austen","Mark Twain"]],
+["What is H2O commonly called?","Water",["Salt","Hydrogen","Oxygen"]],
+["Which festival is known as the festival of lights?","Diwali",["Holi","Pongal","Onam"]],
+["How many legs does a spider have?","8",["6","10","12"]],
+["What is the largest desert in the world?","Antarctic Desert",["Sahara","Gobi","Thar"]],
+["Which planet has the most visible rings?","Saturn",["Uranus","Jupiter","Neptune"]],
+["What is the currency of Japan?","Yen",["Won","Yuan","Ringgit"]],
+["Which is the tallest mountain in the world?","Mount Everest",["K2","Kangchenjunga","Mount Kilimanjaro"]],
+["What color do you get by mixing blue and yellow?","Green",["Purple","Orange","Brown"]],
+["Who was the first person to walk on the Moon?","Neil Armstrong",["Buzz Aldrin","Yuri Gagarin","Michael Collins"]],
+["Which state of India has Chennai as its capital?","Tamil Nadu",["Kerala","Karnataka","Andhra Pradesh"]],
+["What is the square root of 144?","12",["14","11","16"]],
+["Which bird is a symbol of peace?","Dove",["Eagle","Crow","Parrot"]],
+["Which vitamin do we get from sunlight?","Vitamin D",["Vitamin C","Vitamin A","Vitamin B12"]],
+["How many bones are in the adult human body?","206",["201","212","196"]],
+["Which sport uses a shuttlecock?","Badminton",["Tennis","Squash","Table tennis"]]
+];
+
+let peer = null, conn = null;
+let me = 'host', other = 'guest';
+let myName = '', partnerName = 'Player 2';
+let settings = {cat:'', diff:'', count:10};
+let qs = [], qi = 0, answers = [], scores = {host:0, guest:0}, phase = 'idle';
+let timeLeft = 0, timerId = null, nextTimer = null;
+
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id); }
+function toast(msg, ms=2500){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true, ms); }
+function send(m){ if(conn && conn.open) conn.send(m); }
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function code4(){ const a='ABCDEFGHJKMNPQRSTUVWXYZ'; let s=''; for(let i=0;i<4;i++) s+=a[Math.floor(Math.random()*a.length)]; return s; }
+function getName(){ const n=$('#name').value.trim() || (me==='host'?'Player 1':'Player 2'); try{localStorage.setItem('dd-name',n);}catch(e){} return n; }
+function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
+
+function createRoom(){
+  me='host'; other='guest'; myName=getName();
+  const code=code4();
+  peer=new Peer(PREFIX+code);
+  peer.on('open',()=>{
+    $('#roomCode').textContent=code;
+    $('#copyBtn').onclick=()=>{
+      const link=location.origin+location.pathname+'?room='+code;
+      if(navigator.share) navigator.share({title:'Quiz Duel',text:'Join my Quiz Duel! Code: '+code,url:link}).catch(()=>{});
+      else navigator.clipboard.writeText(link).then(()=>toast('Link copied!'),()=>toast(link,6000));
+    };
+    show('wait');
+  });
+  peer.on('connection',c=>{ if(conn){ c.on('open',()=>c.close()); return; } setupConn(c); });
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){ peer.destroy(); createRoom(); }
+    else toast('Connection problem: '+e.type);
+  });
+}
+
+function joinRoom(){
+  const code=$('#joinCode').value.trim().toUpperCase();
+  if(code.length!==4){ toast('Enter the 4-letter code'); return; }
+  me='guest'; other='host'; myName=getName();
+  $('#joinBtn').disabled=true; $('#joinBtn').textContent='...';
+  peer=new Peer();
+  peer.on('open',()=>setupConn(peer.connect(PREFIX+code,{reliable:true})));
+  peer.on('error',e=>{
+    $('#joinBtn').disabled=false; $('#joinBtn').textContent='Join';
+    toast(e.type==='peer-unavailable'?'Room not found. Check the code.':'Connection problem: '+e.type);
+  });
+}
+
+function setupConn(c){
+  conn=c;
+  c.on('open',()=>send({t:'hello',name:myName}));
+  c.on('data',onMsg);
+  c.on('close',partnerLeft);
+  c.on('error',partnerLeft);
+}
+
+function partnerLeft(){
+  if(phase==='left') return;
+  phase='left'; clearInterval(timerId); clearTimeout(nextTimer);
+  $('#modalCard').innerHTML=`<h2>${esc(partnerName)} left 😢</h2><p style="color:var(--muted)">The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`;
+  $('#modal').hidden=false;
+}
+
+function onMsg(m){
+  switch(m.t){
+    case 'hello': partnerName=m.name||'Player 2'; toSetup(); break;
+    case 'settings': settings=m.s; renderSetup(); break;
+    case 'loading': $('#setupNote').innerHTML='<span class="dots">Loading questions</span>'; break;
+    case 'qs': qs=m.qs; startQuiz(); break;
+    case 'q': showQuestion(m.i); break;
+    case 'tick': timeLeft=m.time; renderTimer(); break;
+    case 'ans': recordAnswer(m.i, other, m.c, m.time); break;
+    case 'reveal': reveal(m.i, m.a); break;
+    case 'final': showFinal(); break;
+    case 'setup': toSetup(); break;
+  }
+}
+
+function toSetup(){
+  phase='setup'; clearInterval(timerId); clearTimeout(nextTimer);
+  show('setup'); renderSetup();
+}
+
+function renderSetup(){
+  const host=me==='host';
+  const sel=$('#cat');
+  if(!sel.options.length) sel.innerHTML=CATS.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
+  sel.value=settings.cat; sel.disabled=!host;
+  $('#diff').innerHTML=DIFFS.map(([v,n])=>`<button data-v="${v}" class="${settings.diff===v?'on':''}" ${host?'':'disabled'}>${n}</button>`).join('');
+  $('#count').innerHTML=COUNTS.map(n=>`<button data-v="${n}" class="${settings.count===n?'on':''}" ${host?'':'disabled'}>${n}</button>`).join('');
+  $('#diff').querySelectorAll('button').forEach(b=>b.onclick=()=>updateSettings({diff:b.dataset.v}));
+  $('#count').querySelectorAll('button').forEach(b=>b.onclick=()=>updateSettings({count:+b.dataset.v}));
+  $('#startBtn').hidden=!host;
+  $('#startBtn').disabled=false;
+  $('#setupNote').innerHTML = host ? `Playing with ${esc(partnerName)}` : `<span class="dots">${esc(partnerName)} is choosing the settings</span>`;
+}
+
+function updateSettings(p){
+  if(me!=='host' || phase!=='setup') return;
+  Object.assign(settings,p); send({t:'settings',s:settings}); renderSetup();
+}
+
+async function getToken(){
+  let tok=store('dd-otdb-token');
+  if(tok) return tok;
+  const r=await fetch('https://opentdb.com/api_token.php?command=request').then(r=>r.json());
+  if(r.token){ store('dd-otdb-token',r.token); return r.token; }
+  return '';
+}
+
+async function fetchQuestions(){
+  const tok=await getToken().catch(()=>'');
+  const url=d=>`https://opentdb.com/api.php?amount=${settings.count}&type=multiple&encode=url3986${settings.cat?'&category='+settings.cat:''}${d?'&difficulty='+d:''}${tok?'&token='+tok:''}`;
+  let r=await fetch(url(settings.diff)).then(r=>r.json());
+  if(r.response_code===4 && tok){
+    await fetch('https://opentdb.com/api_token.php?command=reset&token='+tok).catch(()=>{});
+    await new Promise(res=>setTimeout(res,5200));
+    r=await fetch(url(settings.diff)).then(r=>r.json());
+  }
+  if(r.response_code===3){ store('dd-otdb-token',''); }
+  if(r.response_code===1 && settings.diff){
+    await new Promise(res=>setTimeout(res,5200));
+    r=await fetch(url('')).then(r=>r.json());
+  }
+  if(r.response_code!==0 || !r.results || !r.results.length) throw new Error('code '+r.response_code);
+  const d=decodeURIComponent;
+  return r.results.map(x=>{
+    const ans=d(x.correct_answer);
+    return {q:d(x.question), opts:shuffle([ans,...x.incorrect_answers.map(d)]), ans, cat:d(x.category).replace(/^Entertainment: |^Science: /,''), diff:x.difficulty};
+  });
+}
+
+function backupQuestions(){
+  let used=new Set(); try{ used=new Set(JSON.parse(store('dd-used-quiz')||'[]')); }catch(e){}
+  let pool=BACKUP.filter(b=>!used.has(b[0]));
+  if(pool.length<settings.count){ used.clear(); pool=[...BACKUP]; }
+  const pick=shuffle(pool).slice(0,settings.count);
+  pick.forEach(b=>used.add(b[0])); store('dd-used-quiz',JSON.stringify([...used]));
+  return pick.map(([q,a,w])=>({q,opts:shuffle([a,...w]),ans:a,cat:'General Knowledge',diff:'easy'}));
+}
+
+async function hostStart(){
+  if(me!=='host' || phase!=='setup') return;
+  $('#startBtn').disabled=true;
+  $('#setupNote').innerHTML='<span class="dots">Loading questions</span>';
+  send({t:'loading'});
+  let list;
+  try{ list=await fetchQuestions(); }
+  catch(e){ list=backupQuestions(); toast('Question server busy, using built-in questions',3500); }
+  qs=list; send({t:'qs',qs}); startQuiz();
+}
+
+function startQuiz(){
+  phase='play'; answers=qs.map(()=>({})); scores={host:0,guest:0}; qi=0;
+  show('game');
+  if(me==='host') hostQuestion(0);
+}
+
+function hostQuestion(i){
+  send({t:'q',i}); showQuestion(i);
+  clearInterval(timerId); timeLeft=Q_TIME; renderTimer();
+  timerId=setInterval(()=>{
+    timeLeft--; send({t:'tick',time:timeLeft}); renderTimer();
+    if(timeLeft<=0){ clearInterval(timerId); hostReveal(i); }
+  },1000);
+}
+
+function showQuestion(i){
+  qi=i; phase='question'; timeLeft=Q_TIME;
+  const q=qs[i];
+  $('#qNo').textContent=`Question ${i+1} of ${qs.length}`;
+  $('#qCat').textContent=`${q.cat} · ${q.diff}`;
+  $('#qText').textContent=q.q;
+  $('#msg').textContent='';
+  renderOpts(); renderScores(); renderTimer();
+}
+
+function choose(c){
+  if(phase!=='question' || answers[qi][me]) return;
+  recordAnswer(qi, me, c, timeLeft);
+  send({t:'ans',i:qi,c,time:timeLeft});
+}
+
+function recordAnswer(i, who, c, time){
+  if(i!==qi || phase!=='question' || answers[i][who]) return;
+  answers[i][who]={c,time};
+  renderOpts(); renderScores();
+  if(me==='host' && answers[i].host && answers[i].guest){ clearInterval(timerId); setTimeout(()=>hostReveal(i),400); }
+}
+
+function hostReveal(i){
+  if(phase!=='question' || i!==qi) return;
+  send({t:'reveal',i,a:answers[i]}); reveal(i, answers[i]);
+}
+
+function points(a, q){ return a && a.c===q.ans ? 10+Math.round(10*Math.max(0,a.time)/Q_TIME) : 0; }
+
+function reveal(i, a){
+  if(phase!=='question' || i!==qi) return;
+  phase='reveal'; clearInterval(timerId);
+  answers[i]=a;
+  const q=qs[i], pm=points(a[me],q), pt=points(a[other],q);
+  scores[me]+=pm; scores[other]+=pt;
+  renderOpts(); renderScores();
+  const mine=a[me];
+  $('#msg').innerHTML = !mine ? `⏰ Too slow! It was <b>${esc(q.ans)}</b>` : pm ? `✅ Correct! +${pm}` : `❌ Nope, it was <b>${esc(q.ans)}</b>`;
+  $('#meSt').textContent = pm?`+${pm}`:''; $('#themSt').textContent = pt?`+${pt}`:'';
+  if(me==='host'){
+    nextTimer=setTimeout(()=>{
+      if(i+1<qs.length) hostQuestion(i+1);
+      else { send({t:'final'}); showFinal(); }
+    },REVEAL_TIME);
+  }
+}
+
+function renderOpts(){
+  const q=qs[qi], a=answers[qi]||{}, rev=phase==='reveal';
+  $('#opts').innerHTML=q.opts.map((o,k)=>{
+    let cls='opt';
+    if(a[me] && a[me].c===o) cls+=' mine';
+    if(rev && o===q.ans) cls+=' right';
+    else if(rev && a[me] && a[me].c===o) cls+=' wrong';
+    const tags = rev ? [a[me]&&a[me].c===o?'You':'', a[other]&&a[other].c===o?esc(partnerName):''].filter(Boolean).map(t=>`<span>${t}</span>`).join('') : '';
+    return `<button class="${cls}" data-k="${k}" ${a[me]||rev?'disabled':''}><span class="k">${'ABCD'[k]}</span><span>${esc(o)}</span><span class="tags">${tags}</span></button>`;
+  }).join('');
+  $('#opts').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>choose(q.opts[+b.dataset.k]));
+}
+
+function renderScores(){
+  $('#meName').textContent=myName+' (you)'; $('#themName').textContent=partnerName;
+  $('#meScore').textContent=scores[me]; $('#themScore').textContent=scores[other];
+  if(phase==='question'){
+    const a=answers[qi]||{};
+    $('#meSt').textContent=a[me]?'answered ✓':'';
+    $('#themSt').textContent=a[other]?'answered ✓':'';
+  }
+}
+
+function renderTimer(){
+  const t=Math.max(0,timeLeft), on=phase==='question';
+  $('#timeText').textContent=on?t:'--';
+  $('#timer').style.setProperty('--p',(on?t/Q_TIME*100:100)+'%');
+  $('#timer').classList.toggle('low',on&&t<=5);
+}
+
+function showFinal(){
+  phase='final'; clearInterval(timerId);
+  const right=w=>answers.filter((a,i)=>a[w]&&a[w].c===qs[i].ans).length;
+  const s1=scores[me], s2=scores[other];
+  const title = s1===s2 ? "It's a tie! 🤝" : s1>s2 ? 'You win! 🏆' : `${esc(partnerName)} wins! 🏆`;
+  $('#finalCard').innerHTML=`<h2>${title}</h2>
+    <div class="big"><div><small>You</small><b>${s1}</b><small>${right(me)}/${qs.length} correct</small></div><div><small>${esc(partnerName)}</small><b>${s2}</b><small>${right(other)}/${qs.length} correct</small></div></div>
+    ${me==='host'?'<button class="btn" id="againBtn" style="width:100%">Play again</button>':`<p class="dots" style="color:var(--muted)">Waiting for ${esc(partnerName)} to start the next quiz</p>`}`;
+  show('final');
+  if(me==='host') $('#againBtn').onclick=()=>{ send({t:'setup'}); toSetup(); };
+}
+
+$('#createBtn').onclick=createRoom;
+$('#joinBtn').onclick=joinRoom;
+$('#joinCode').addEventListener('keydown',e=>{ if(e.key==='Enter') joinRoom(); });
+$('#cat').onchange=e=>updateSettings({cat:e.target.value});
+$('#startBtn').onclick=hostStart;
+document.addEventListener('keydown',e=>{
+  if(phase!=='question' || document.activeElement.tagName==='INPUT') return;
+  const k='abcd1234'.indexOf(e.key.toLowerCase());
+  if(k>=0 && qs[qi]) choose(qs[qi].opts[k%4]);
+});
+window.addEventListener('beforeunload',()=>{ if(peer) peer.destroy(); });
+
+try{ const n=localStorage.getItem('dd-name'); if(n) $('#name').value=n; }catch(e){}
+const roomParam=new URLSearchParams(location.search).get('room');
+if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join 🧠',4000); }
+</script>
+</body>
+</html>
