@@ -81,14 +81,14 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 
   <section id="lobby" class="screen">
     <h1>Doodle <span>Duel</span></h1>
-    <p class="sub">Draw. Guess. Laugh. Just the two of you 💕</p>
+    <p class="sub">Draw. Guess. Laugh. Play live with a friend 🎨</p>
     <div class="card">
       <label for="name">Your name</label>
       <input id="name" class="inp" maxlength="16" placeholder="e.g. Sunshine">
     </div>
     <div class="card">
       <button id="createBtn" class="btn" style="width:100%">Create a room</button>
-      <div class="or">or join your partner</div>
+      <div class="or">or join a friend</div>
       <div class="row">
         <input id="joinCode" class="inp" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.2em">
         <button id="joinBtn" class="btn alt">Join</button>
@@ -99,10 +99,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
   <section id="wait" class="screen" hidden>
     <h1>Doodle <span>Duel</span></h1>
     <div class="card center">
-      <p>Send this code to your partner</p>
+      <p>Send this code to your friend</p>
       <div class="code" id="roomCode">----</div>
       <button id="copyBtn" class="btn ghost">Copy invite link</button>
-      <p class="dots" style="margin-top:18px;color:var(--muted)">Waiting for partner</p>
+      <p class="dots" style="margin-top:18px;color:var(--muted)">Waiting for player 2</p>
     </div>
   </section>
 
@@ -113,7 +113,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
         <div class="timer" id="timer"><span id="timeText">--</span></div>
         <small style="color:var(--muted)">Round <span id="roundNo">1</span></small>
       </div>
-      <div class="score" id="themBox" style="text-align:right"><small id="themName">Partner</small><b id="themScore">0</b></div>
+      <div class="score" id="themBox" style="text-align:right"><small id="themName">Player 2</small><b id="themScore">0</b></div>
     </div>
     <div class="wordbar" id="wordbar"></div>
     <div class="board" id="board">
@@ -145,13 +145,13 @@ const $ = s => document.querySelector(s);
 const PREFIX = 'youandi-doodle-duel-';
 const ROUND_TIME = 80;
 const RESULT_TIME = 4000;
-const WORDS = ["pizza","cat","dog","sun","moon","star","heart","house","tree","flower","rainbow","cloud","rain","snowman","umbrella","coffee","cake","ice cream","donut","burger","banana","apple","pineapple","watermelon","cookie","popcorn","sushi","taco","guitar","piano","drum","headphones","camera","phone","laptop","television","clock","glasses","hat","shoe","sock","dress","crown","ring","kiss","hug","bed","pillow","sofa","lamp","candle","balloon","gift","key","lock","door","window","car","bus","train","airplane","rocket","boat","bicycle","beach","mountain","volcano","island","desert","forest","river","bridge","castle","tent","campfire","fish","shark","whale","octopus","turtle","frog","snake","lion","tiger","elephant","giraffe","monkey","panda","penguin","rabbit","owl","butterfly","bee","spider","unicorn","dragon","ghost","robot","alien","zombie","pirate","wizard","mermaid","superhero","teddy bear","kite","football","basketball","tennis","swimming","dancing","sleeping","cooking","reading","selfie","wedding","movie","popcorn","map","compass","anchor","diamond","money","book","pencil","scissors","toothbrush","bathtub","mirror","toilet","fridge","oven","fork","spoon","bottle","wine","sandwich","noodles","egg","chicken","cow","pig","sheep","horse","snail","ladder","sword","shield","bow","angel","devil","fire","lightning","tornado","earth","snowflake","cactus","mushroom","leaf","sunflower","rose","cherry","grapes","lemon","carrot","corn","hotdog","pancake","bread","cheese","tooth","eye","hand","foot","nose","brain","skeleton","baby","grandma","king","queen","doctor","teacher","police","astronaut","tractor","helicopter","submarine","traffic light","stairs","fence","swing","slide","sandcastle","fireworks","birthday","christmas tree","pumpkin","witch","vampire","love letter"];
+const WORDS = ["pizza","cat","dog","sun","moon","star","heart","house","tree","flower","rainbow","cloud","rain","snowman","umbrella","coffee","cake","ice cream","donut","burger","banana","apple","pineapple","watermelon","cookie","popcorn","sushi","taco","guitar","piano","drum","headphones","camera","phone","laptop","television","clock","glasses","hat","shoe","sock","dress","crown","ring","bed","pillow","sofa","lamp","candle","balloon","gift","key","lock","door","window","car","bus","train","airplane","rocket","boat","bicycle","beach","mountain","volcano","island","desert","forest","river","bridge","castle","tent","campfire","fish","shark","whale","octopus","turtle","frog","snake","lion","tiger","elephant","giraffe","monkey","panda","penguin","rabbit","owl","butterfly","bee","spider","unicorn","dragon","ghost","robot","alien","zombie","pirate","wizard","mermaid","superhero","teddy bear","kite","football","basketball","tennis","swimming","dancing","sleeping","cooking","reading","selfie","movie","popcorn","map","compass","anchor","diamond","money","book","pencil","scissors","toothbrush","bathtub","mirror","toilet","fridge","oven","fork","spoon","bottle","wine","sandwich","noodles","egg","chicken","cow","pig","sheep","horse","snail","ladder","sword","shield","bow","angel","devil","fire","lightning","tornado","earth","snowflake","cactus","mushroom","leaf","sunflower","rose","cherry","grapes","lemon","carrot","corn","hotdog","pancake","bread","cheese","tooth","eye","hand","foot","nose","brain","skeleton","baby","grandma","king","queen","doctor","teacher","police","astronaut","tractor","helicopter","submarine","traffic light","stairs","fence","swing","slide","sandcastle","fireworks","birthday","christmas tree","pumpkin","witch","vampire"];
 const COLORS = ["#2b2d42","#ef476f","#ff9f1c","#ffd166","#06d6a0","#118ab2","#8338ec","#ff70a6","#8d5524","#ffffff"];
 const SIZES = [3,6,12,22];
 
 let peer = null, conn = null;
 let me = 'host', other = 'guest';
-let myName = '', partnerName = 'Partner';
+let myName = '', partnerName = 'Player 2';
 let scores = {host:0, guest:0};
 let round = 1, drawer = 'host', phase = 'idle';
 let word = '', mask = [], timeLeft = 0, timerId = null;
@@ -228,7 +228,7 @@ function partnerLeft(){
 function onMsg(m){
   switch(m.t){
     case 'hello':
-      partnerName=m.name||'Partner';
+      partnerName=m.name||'Player 2';
       show('game'); updateScores();
       addFeed(`${partnerName} joined. Let's play!`,'sys');
       if(me==='host'){ const st={t:'turn',drawer:'host',round:1}; send(st); beginTurn(st.drawer,st.round); }
@@ -444,7 +444,7 @@ window.addEventListener('beforeunload',()=>{ if(peer) peer.destroy(); });
 buildTools();
 try{ const n=localStorage.getItem('dd-name'); if(n) $('#name').value=n; }catch(e){}
 const roomParam=new URLSearchParams(location.search).get('room');
-if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join 💕',4000); }
+if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join 🎨',4000); }
 </script>
 </body>
 </html>
