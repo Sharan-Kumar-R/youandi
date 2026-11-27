@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Duel Games</title>
+<title>YouAndI</title>
 <meta name="description" content="Doodle, Bingo, Charades, Quiz and more. Free, no account, works on a phone. Share a code and play.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="duel.games">
-<meta property="og:title" content="duel.games: games for two over a video call">
+<meta property="og:site_name" content="YouAndI">
+<meta property="og:title" content="YouAndI: games for two over a video call">
 <meta property="og:description" content="Doodle, Bingo, Charades, Quiz and more. Free, no account, works on a phone. Share a code and play.">
 <meta property="og:url" content="https://sharan-kumar-r.github.io/duel-games/">
 <meta property="og:image" content="https://sharan-kumar-r.github.io/duel-games/og/home.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="duel.games: games for two over a video call">
+<meta property="og:image:alt" content="YouAndI: games for two over a video call">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="duel.games: games for two over a video call">
+<meta name="twitter:title" content="YouAndI: games for two over a video call">
 <meta name="twitter:description" content="Doodle, Bingo, Charades, Quiz and more. Free, no account, works on a phone. Share a code and play.">
 <meta name="twitter:image" content="https://sharan-kumar-r.github.io/duel-games/og/home.jpg">
 <meta name="theme-color" content="#f8f4ec">
@@ -55,7 +55,6 @@ header{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bot
 .theme-toggle .i-moon{display:none}
 [data-theme="dark"] .theme-toggle .i-sun{display:none}
 [data-theme="dark"] .theme-toggle .i-moon{display:block}
-.gi{position:absolute;top:14px;left:14px;width:40px;height:40px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
 .logo h1{margin:0;font-size:clamp(2.6rem,8vw,4.4rem);font-weight:800;letter-spacing:-.03em;line-height:1}
 .logo h1 span{color:var(--accent)}
 .tag{margin:0;color:var(--muted);font-size:1.05rem;font-weight:500}
@@ -68,9 +67,6 @@ header{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bot
 .card h2{margin:0;font-size:clamp(1.8rem,3.2vw,2.35rem);font-weight:800;letter-spacing:-.02em;line-height:1.05}
 .card p{margin:6px 0 0;font-size:.95rem;font-weight:500;opacity:.8}
 .art{position:absolute;left:0;right:0;bottom:0;height:52px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;z-index:-1}
-.play{position:absolute;top:12px;right:12px;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.16);opacity:0;transition:opacity .15s}
-.card:hover .play,.card:focus-visible .play{opacity:1}
-
 .doodle{background:#ff5f7e;color:#fff}
 .doodle .art svg{width:100%;height:52px}
 
@@ -117,13 +113,16 @@ footer a{color:#b4431f;text-decoration:none;font-weight:600}
 footer a:hover{text-decoration:underline}
 
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
-@keyframes cellpop{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
-@keyframes flip{0%,70%,100%{transform:rotateX(0)}80%{transform:rotateX(90deg)}90%{transform:rotateX(0)}}
-@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,181,115,.6)}50%{box-shadow:0 0 0 6px rgba(34,181,115,0)}}
-@keyframes spot{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes draw{0%{stroke-dashoffset:600}45%,60%{stroke-dashoffset:0}100%{stroke-dashoffset:-600}}
+@keyframes flipin{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes spot{0%,100%{opacity:.6;transform:translateX(-50%) scaleX(1)}50%{opacity:1;transform:translateX(-50%) scaleX(1.12)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes qpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 @keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(6deg)}}
+@keyframes okpop{0%{transform:scale(.8)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
 header{animation:rise .5s ease both}
 .card{animation:rise .55s cubic-bezier(.2,.8,.2,1) backwards}
 .grid .card:nth-child(2){animation-delay:.07s}.grid .card:nth-child(3){animation-delay:.14s}
@@ -131,20 +130,23 @@ header{animation:rise .5s ease both}
 .step{animation:rise .5s ease backwards;animation-delay:.45s}
 .mark{transition:transform .2s}
 .logo:hover .mark{animation:wobble .6s ease}
-.gi{transition:transform .2s ease}
-.card:hover .gi{transform:rotate(-8deg) scale(1.08)}
-.doodle .art path{stroke-dasharray:600;animation:draw 2.4s ease-out both .4s}
-.card.doodle:hover .art path{animation:draw 1.2s ease-out both}
-.bingo .art i.x,.bingo .art i.l{animation:cellpop 2.8s ease-in-out infinite}
-.bingo .art i:nth-child(odd){animation-delay:.3s}
-.number .art b{animation:flip 3.6s ease-in-out infinite}
-.number .art b:nth-child(2){animation-delay:.15s}.number .art b:nth-child(3){animation-delay:.3s}.number .art b:nth-child(4){animation-delay:.45s}
+.doodle .art path{stroke-dasharray:600;animation:draw 5s ease-in-out infinite}
+.doodle .art path:nth-child(2){animation-delay:.6s}
+.bingo .art i{transition:background-color .25s ease,transform .25s ease}
+.bingo .art i.x,.bingo .art i.l{transform:scale(1.15)}
+.bingo .art i.win{background:#ffd166;transform:translateY(-4px) scale(1.15)}
+.number .art{perspective:200px}
+.number .art b.flip{animation:flipin .35s ease both}
 .act .art svg{transform-origin:bottom center;animation:sway 3s ease-in-out infinite}
 .act .art .spot{animation:spot 3s ease-in-out infinite}
-.two .art .fr{transition:transform .25s ease}
-.card.two:hover .art .fr:nth-child(1){transform:rotate(-6deg)}
-.card.two:hover .art .fr:nth-child(3){transform:rotate(6deg)}
-.quiz .art span.ok{animation:pulse 2s ease-in-out infinite}
+.act .art .arm{transform-box:fill-box;transform-origin:0% 100%;animation:wave .9s ease-in-out infinite}
+.act .art .jump{animation:hop 1.2s ease-in-out infinite}
+.two .art .fr{animation:bob 3s ease-in-out infinite}
+.two .art .fr:nth-child(3){animation-delay:.4s}
+.two .art .fr:nth-child(5){animation:qpulse 1.5s ease-in-out infinite}
+.quiz .art span{transition:background-color .2s ease,transform .2s ease}
+.quiz .art span.sel{background:#3a3a44;transform:translateY(-3px);box-shadow:0 0 0 2px #36c5f0}
+.quiz .art span.ok{background:#22b573;animation:okpop .4s ease both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -154,48 +156,38 @@ header{animation:rise .5s ease both}
 <main>
   <div class="topbar" id="themeSlot"></div>
   <header>
-    <div class="logo"><img class="mark" src="icons/logo.svg" alt="" width="72" height="72"><h1>duel<span>.games</span></h1></div>
+    <div class="logo"><img class="mark" src="icons/logo.svg" alt="" width="72" height="72"><h1>You<span>And</span>I</h1></div>
     <p class="tag">Quick 2-player games for your next video call</p>
   </header>
 
   <div class="grid">
     <a class="card doodle" href="doodle.html">
-      <img class="gi" src="icons/doodle.svg" alt="">
-      <span class="play">Play →</span>
       <h2>Doodle Duel</h2>
       <p>one draws, one guesses, clock is ticking</p>
       <div class="art"><svg viewBox="0 0 400 52" preserveAspectRatio="none"><path d="M-5 38 C 30 8, 55 50, 90 28 S 150 6, 180 34 S 240 52, 270 22 S 330 4, 360 30 S 395 44, 410 26" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/><path d="M-5 46 C 40 30, 80 52, 130 40 S 220 26, 260 44 S 350 52, 410 40" fill="none" stroke="#ffd166" stroke-width="4" stroke-linecap="round" opacity=".9"/></svg></div>
     </a>
 
     <a class="card bingo" href="bingo.html">
-      <img class="gi" src="icons/bingo.svg" alt="">
-      <span class="play">Play →</span>
       <h2>Bingo Duel</h2>
       <p>secret grids, called numbers, five lines</p>
       <div class="art" id="bingoArt"></div>
     </a>
 
     <a class="card act" href="charades.html">
-      <img class="gi" src="icons/act.svg" alt="">
-      <span class="play">Play →</span>
       <h2>Act It Out</h2>
       <p>no talking, just your camera</p>
       <div class="art"><div class="spot"></div>
-        <svg viewBox="0 0 120 56"><g fill="none" stroke="#eafff4" stroke-width="4" stroke-linecap="round"><circle cx="40" cy="12" r="7"/><path d="M40 19 V36 M40 24 L26 14 M40 24 L54 30 M40 36 L30 54 M40 36 L50 54"/><circle cx="84" cy="12" r="7"/><path d="M84 19 V36 M84 25 L72 30 M84 25 L98 30 M84 36 L76 54 M84 36 L92 54"/></g><text x="98" y="12" font-size="13" font-weight="800" fill="#5ef0b0">?</text></svg>
+        <svg viewBox="0 0 120 56"><g fill="none" stroke="#eafff4" stroke-width="4" stroke-linecap="round"><circle cx="40" cy="12" r="7"/><path d="M40 19 V36 M40 24 L54 30 M40 36 L30 54 M40 36 L50 54"/><path class="arm" d="M40 24 L26 14"/><g class="jump"><circle cx="84" cy="12" r="7"/><path d="M84 19 V36 M84 25 L72 30 M84 25 L98 30 M84 36 L76 54 M84 36 L92 54"/></g></g><text x="98" y="12" font-size="13" font-weight="800" fill="#5ef0b0">?</text></svg>
       </div>
     </a>
 
     <a class="card number" href="number.html">
-      <img class="gi" src="icons/number.svg" alt="">
-      <span class="play">Play →</span>
       <h2>Number Duel</h2>
       <p>crack their secret code first</p>
-      <div class="art"><b>4</b><b>7</b><b>1</b><b>9</b><em>🟢2 🟡1</em></div>
+      <div class="art" id="numArt"><b>4</b><b>7</b><b>1</b><b>9</b><em>🟢2 🟡1</em></div>
     </a>
 
     <a class="card two" href="twoclues.html">
-      <img class="gi" src="icons/two.svg" alt="">
-      <span class="play">Play →</span>
       <h2>Two Clues</h2>
       <p>two drawings, one word</p>
       <div class="art">
@@ -208,11 +200,9 @@ header{animation:rise .5s ease both}
     </a>
 
     <a class="card quiz" href="quiz.html">
-      <img class="gi" src="icons/quiz.svg" alt="">
-      <span class="play">Play →</span>
       <h2>Quiz <span>Duel</span></h2>
       <p>four options, fifteen seconds</p>
-      <div class="art"><span>A</span><span class="ok">B ✓</span><span>C</span><span>D</span></div>
+      <div class="art" id="quizArt"><span>A</span><span>B</span><span>C</span><span>D</span></div>
     </a>
   </div>
 
@@ -233,8 +223,38 @@ header{animation:rise .5s ease both}
 <script>
 (function(){
   const art=document.getElementById('bingoArt');
-  const marks={0:'x',2:'x',6:'l',7:'l',8:'l',9:'l',10:'l',12:'x'};
-  for(let i=0;i<14;i++){ const el=document.createElement('i'); if(marks[i]) el.className=marks[i]; art.appendChild(el); }
+  const cells=[];
+  for(let i=0;i<14;i++){ const el=document.createElement('i'); art.appendChild(el); cells.push(el); }
+  const still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const order=[2,9,5,12,0,7,11,4,8,6,10];
+  const line=[6,7,8,9,10];
+  if(still){ [0,2,12].forEach(i=>cells[i].className='x'); line.forEach(i=>cells[i].className='l'); }
+  else{
+    let step=0;
+    setInterval(()=>{
+      if(step<order.length){ const i=order[step]; cells[i].className=line.includes(i)?'l':'x'; if(line.every(k=>cells[k].className)) line.forEach(k=>cells[k].classList.add('win')); }
+      if(step===order.length+4){ cells.forEach(c=>c.className=''); step=-1; }
+      step++;
+    },420);
+
+    const num=document.getElementById('numArt'), tiles=[...num.querySelectorAll('b')], clue=num.querySelector('em');
+    setInterval(()=>{
+      const d=[...'0123456789'].sort(()=>Math.random()-.5).slice(0,4);
+      tiles.forEach((t,k)=>setTimeout(()=>{ t.textContent=d[k]; t.classList.remove('flip'); void t.offsetWidth; t.classList.add('flip'); },k*90));
+      const g=Math.floor(Math.random()*4), y=Math.floor(Math.random()*(5-g));
+      setTimeout(()=>{ clue.textContent=g===4?'cracked':`🟢${g} 🟡${Math.min(y,4-g)}`; },420);
+    },1900);
+
+    const q=document.getElementById('quizArt'), opts=[...q.querySelectorAll('span')];
+    let qs=0, ans=1;
+    setInterval(()=>{
+      opts.forEach(o=>o.classList.remove('sel'));
+      if(qs<4){ opts[qs].classList.add('sel'); }
+      else if(qs===4){ opts.forEach((o,k)=>{ o.textContent='ABCD'[k]; o.classList.remove('ok'); }); opts[ans].classList.add('ok'); opts[ans].textContent='ABCD'[ans]+' ✓'; }
+      if(qs===8){ opts[ans].classList.remove('ok'); opts[ans].textContent='ABCD'[ans]; ans=Math.floor(Math.random()*4); qs=-1; }
+      qs++;
+    },380);
+  }
 
   const box=document.getElementById('bgtiles');
   const glyphs=['?','7','B','A','✎','?','4','✓','?','9','O','?'];

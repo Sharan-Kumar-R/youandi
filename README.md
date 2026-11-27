@@ -1,4 +1,4 @@
-# 🎮 Duel Games
+# YouAndI
 
 Real-time 2-player browser games made to be played over a video call. Create a room, share a 4-letter code, and play.
 

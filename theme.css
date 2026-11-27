@@ -83,3 +83,20 @@ body:has(.theme-toggle.floating){padding-top:44px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+html[data-theme="light"]{--bg:#f8f4ec;--card:#fffdf8;--ink:#1c1a17;--muted:#6f685d;--line:#ece4d6;--shadow:0 10px 24px rgba(28,26,23,.10);--tile:#ddd5c7;--tilebg:rgba(255,255,255,.35)}
+html[data-theme="dark"]{--tile:#2d2c31;--tilebg:rgba(255,255,255,.02)}
+body{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:500}
+.wrap{position:relative;z-index:1}
+h1{font-weight:800;letter-spacing:-.035em;font-size:clamp(2.4rem,9vw,3.2rem);line-height:1}
+.sub{font-weight:500}
+.btn{font-weight:700;letter-spacing:-.01em;border-radius:12px}
+.card{border-radius:16px;border:1px solid var(--line)}
+.code{font-weight:800}
+.score b,.pl b,.big,.secret,.slot,.cell,.key{font-weight:800}
+.back{font-weight:600}
+.dd-tiles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.dd-tiles span{position:absolute;display:grid;place-items:center;border:3px solid var(--tile);color:var(--tile);border-radius:12px;font-weight:800;background:var(--tilebg);animation:dd-float var(--d,9s) ease-in-out infinite alternate}
+.dd-tiles span.hot{background:#f4b73f;border-color:#f4b73f;color:#5a3d00;opacity:.55}
+@keyframes dd-float{from{transform:translateY(0) rotate(var(--r,0deg))}to{transform:translateY(-14px) rotate(calc(var(--r,0deg) + 6deg))}}
+@media (prefers-reduced-motion:reduce){.dd-tiles span{animation:none}}

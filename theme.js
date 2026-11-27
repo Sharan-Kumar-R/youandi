@@ -42,7 +42,30 @@
     return b;
   }
 
+  function tiles(){
+    if (document.getElementById('bgtiles')) return;
+    var box = document.createElement('div');
+    box.className = 'dd-tiles';
+    box.setAttribute('aria-hidden', 'true');
+    var glyphs = ['?','7','B','A','?','4','9','O','?','2'];
+    var seed = (location.pathname.length * 31) % 233280 || 11;
+    function rnd(){ seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    var count = window.innerWidth < 640 ? 10 : 18;
+    for (var i = 0; i < count; i++) {
+      var s = document.createElement('span');
+      var size = 24 + Math.round(rnd() * 30);
+      var left = rnd() * 100;
+      if (window.innerWidth >= 900 && left > 22 && left < 78) left = left < 50 ? left - 22 : left + 22;
+      s.textContent = glyphs[i % glyphs.length];
+      s.style.cssText = 'left:' + left.toFixed(1) + '%;top:' + (rnd() * 100).toFixed(1) + '%;width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * .5) + 'px;--r:' + Math.round(rnd() * 40 - 20) + 'deg;--d:' + (6 + rnd() * 6).toFixed(1) + 's;animation-delay:-' + (rnd() * 6).toFixed(1) + 's';
+      if (i % 8 === 3) s.className = 'hot';
+      box.appendChild(s);
+    }
+    document.body.insertBefore(box, document.body.firstChild);
+  }
+
   document.addEventListener('DOMContentLoaded', function(){
+    tiles();
     var slot = document.getElementById('themeSlot');
     if (slot) slot.appendChild(makeButton());
     else {
