@@ -1,44 +1,63 @@
-# 🎨 Doodle Duel
+# 🎮 Duel Games
 
-A real-time draw-and-guess game for two players. One person draws a secret word, the other races the clock to guess it. Perfect to play over a video call.
+Real-time 2-player browser games made to be played over a video call. Create a room, share a 4-letter code, and play.
 
 **▶ Play now: [sharan-kumar-r.github.io/doodle-duel](https://sharan-kumar-r.github.io/doodle-duel/)**
 
 No sign-up, no install, no server. Works on desktop and mobile browsers.
 
+## Games
+
+### 🎨 Doodle Duel
+One player draws a secret word while the other races the clock to guess it.
+
+- Pick one of three random words, then draw it in **80 seconds**
+- The guesser sees letter blanks, and two letters are revealed as time runs low
+- 10 colors, 4 brush sizes, eraser, undo, clear and skip
+- Near-miss guesses get a "so close!" hint
+
+### 🎯 Bingo Duel
+The classic pen-and-paper number Bingo, for two.
+
+- Fill your secret 5×5 grid with 1–25 by tapping squares, or hit **Shuffle**
+- Tap **Ready**. Once both players are ready, take turns calling numbers
+- Every called number is crossed on both grids
+- Each completed row, column or diagonal lights up a letter of **B-I-N-G-O**
+- First to 5 lines wins. Both boards are revealed at the end
+- The starting player alternates each game
+
+### 🎭 Act It Out
+Charades over video. The actor sees a secret word and acts it on camera, no talking.
+
+- The actor picks one of three words from categories like Action, Animal, Job, Sport, Object and Feeling
+- The guesser sees the category and letter blanks, and has **90 seconds**
+- Guess by typing, or say it out loud and the actor taps **Got it!**
+- Roles swap every round
+
 ## How to play
 
-1. Open the game and enter your name.
-2. Tap **Create room** to get a 4-letter room code.
+1. Open the site and pick a game.
+2. Enter your name and tap **Create room** to get a 4-letter code.
 3. Share the code (or tap **Copy invite link**) with the other player.
-4. They open the link, enter their name and tap **Join**.
+4. They open the same game, enter their name and tap **Join**.
 5. The game starts automatically.
 
-## Rules
-
-- Each round, the drawer picks one of three random words.
-- The drawer has **80 seconds** to draw it while the guesser types guesses.
-- Letter blanks are shown to the guesser, and two letters are revealed as time runs low.
-- Near-miss guesses (one letter off) get a "so close!" hint.
-- Guess faster, score more. The drawer earns half of the guesser's points.
-- Roles swap every round.
-
-## Features
-
-- Live drawing synced between both screens
-- 10 colors, 4 brush sizes, eraser, undo and clear
-- Skip button for tricky words
-- 200+ built-in words
-- Touch-friendly canvas for phones and tablets
-- Invite links that pre-fill the room code
+In Doodle Duel and Act It Out, faster guesses score more and the drawer or actor earns half of the guesser's points.
 
 ## How it works
 
-Doodle Duel is a single `index.html` file with no build step and no backend.
+Each game is a single self-contained HTML file with no build step and no backend.
 
-- **Peer-to-peer:** the two browsers connect directly over WebRTC using [PeerJS](https://peerjs.com/). The free PeerJS cloud server is used only to set up the connection; drawings and guesses go directly between players.
-- **Drawer is the host of each round:** the drawer's browser runs the timer, checks guesses and keeps score, then syncs the state to the other player.
-- **Resolution independent:** stroke coordinates are sent normalized (0–1), so drawings look the same on any screen size.
+| File | Page |
+|------|------|
+| `index.html` | Game picker |
+| `doodle.html` | Doodle Duel |
+| `bingo.html` | Bingo Duel |
+| `charades.html` | Act It Out |
+
+- **Peer-to-peer:** the two browsers connect directly over WebRTC using [PeerJS](https://peerjs.com/). The free PeerJS cloud server is used only to set up the connection; game data goes directly between players.
+- **One player runs each round:** the drawer or actor's browser runs the timer, checks guesses and keeps score, then syncs the state to the other player. In Bingo, both sides check their own lines after every call and agree on the winner.
+- **Resolution independent drawing:** stroke coordinates are sent normalized (0–1), so drawings look the same on any screen size.
 
 ## Run locally
 
@@ -54,14 +73,14 @@ Then open `http://localhost:8000` in two browser tabs to try it out.
 
 Fork the repo, then go to **Settings → Pages**, choose the `main` branch and `/ (root)` folder, and save. Your copy will be live at `https://<your-username>.github.io/doodle-duel/`.
 
+## Customizing
+
+- **Doodle words:** edit `WORDS` in `doodle.html`. Round length: `ROUND_TIME`.
+- **Act It Out words and categories:** edit `DECK` in `charades.html`. Round length: `ROUND_TIME`.
+- **Colors and brush sizes:** edit `COLORS` and `SIZES` in `doodle.html`.
+
 ## Known limitations
 
 - Rooms rely on the public PeerJS server. If it is down, players can't connect.
 - Some strict corporate or school networks block WebRTC connections.
 - Refreshing the page ends the current game.
-
-## Customizing
-
-- **Words:** edit the `WORDS` array in `index.html`.
-- **Round length:** change `ROUND_TIME` (seconds).
-- **Colors and brush sizes:** edit `COLORS` and `SIZES`.
