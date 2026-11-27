@@ -2,7 +2,7 @@
 
 Real-time 2-player browser games made to be played over a video call. Create a room, share a 4-letter code, and play.
 
-**▶ Play now: [sharan-kumar-r.github.io/doodle-duel](https://sharan-kumar-r.github.io/doodle-duel/)**
+**▶ Play now: [sharan-kumar-r.github.io/duel-games](https://sharan-kumar-r.github.io/duel-games/)**
 
 No sign-up, no install, no server. Works on desktop and mobile browsers.
 
@@ -62,8 +62,8 @@ Each game is a single self-contained HTML file with no build step and no backend
 ## Run locally
 
 ```bash
-git clone https://github.com/Sharan-Kumar-R/doodle-duel.git
-cd doodle-duel
+git clone https://github.com/Sharan-Kumar-R/duel-games.git
+cd duel-games
 python -m http.server 8000
 ```
 
@@ -71,7 +71,7 @@ Then open `http://localhost:8000` in two browser tabs to try it out.
 
 ## Deploy your own
 
-Fork the repo, then go to **Settings → Pages**, choose the `main` branch and `/ (root)` folder, and save. Your copy will be live at `https://<your-username>.github.io/doodle-duel/`.
+Fork the repo, then go to **Settings → Pages**, choose the `main` branch and `/ (root)` folder, and save. Your copy will be live at `https://<your-username>.github.io/duel-games/`.
 
 ## Customizing
 
