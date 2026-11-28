@@ -112,6 +112,22 @@ One player tries to make the other smile over the video call.
 - Points = seconds you keep a straight face (+10 for surviving a full 30-second round)
 - Roles swap every round, 6 rounds total. Works without a camera on the honour system
 
+### ⚫ Dots and Boxes
+The classic notebook game.
+
+- Board sizes 3×3, 4×4, 5×5 or 6×6
+- Take turns drawing a line between two neighbouring dots
+- Draw the 4th side of a box to claim it and go again
+- Most boxes when the grid is full wins
+
+### 🎈 Hangman
+Guess the word before the balloons pop.
+
+- The setter types a secret word or phrase with an optional hint, or picks a random one (Everyday, Tamil movie, Indian city, Food, Animal, Country, Cricketer)
+- The guesser picks letters. Each wrong letter pops one of 7 balloons
+- Guessing the word scores 3 points plus 1 per balloon left
+- Roles swap every round, 6 rounds in total
+
 ## How to play
 
 1. Open the site and pick a game.
@@ -141,6 +157,8 @@ Each game is a single self-contained HTML file with no build step and no backend
 | `flap.html` | Flap Duel |
 | `diamond.html` | Diamond Hunt |
 | `straightface.html` | Straight Face |
+| `dots.html` | Dots and Boxes |
+| `hangman.html` | Hangman |
 
 - **Peer-to-peer:** the two browsers connect directly over WebRTC using [PeerJS](https://peerjs.com/). The free PeerJS cloud server is used only to set up the connection; game data goes directly between players.
 - **One player runs each round:** the drawer or actor's browser runs the timer, checks guesses and keeps score, then syncs the state to the other player. In Bingo, both sides check their own lines after every call and agree on the winner. In Number Duel, each player's secret never leaves their browser until the game ends; their own browser scores the other player's guesses.

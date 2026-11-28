@@ -203,6 +203,38 @@ h1,.card h2,.step strong,.logo h1{font-family:"Geist",ui-sans-serif,-apple-syste
 @keyframes fly{0%,100%{transform:translate(110px,118px) rotate(12deg)}45%{transform:translate(110px,105px) rotate(-14deg)}}
 .flapduel .wing{transform-origin:-4px 1px;animation:flapw .3s ease-in-out infinite alternate}
 @keyframes flapw{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}
+
+.dotsbox{background:#0f766e;color:#e6fffb}
+.dotsbox h2{color:#99f6e4}
+.dotsbox .art{height:auto;padding-bottom:10px}
+.dotsbox .dbart{width:150px;height:54px;overflow:visible}
+.dotsbox .dbart path{stroke:rgba(255,255,255,.18)}
+.dotsbox .dbart .db1,.dotsbox .dbart .db2{fill:transparent}
+.dotsbox .l1,.dotsbox .l2,.dotsbox .l3,.dotsbox .l4{animation:dbl 6s infinite}
+.dotsbox .l1{animation-delay:0s}.dotsbox .l2{animation-delay:.5s}.dotsbox .l3{animation-delay:1s}.dotsbox .l4{animation-delay:1.5s;animation-name:dblm}
+.dotsbox .l5{animation:dblb 6s infinite 2.2s}.dotsbox .l6{animation:dblb 6s infinite 2.7s}.dotsbox .l7{animation:dblb 6s infinite 3.2s}.dotsbox .l8{animation:dblb 6s infinite 3.7s}
+.dotsbox .db1{animation:dbf 6s infinite 1.5s}
+@keyframes dbl{0%{stroke:rgba(255,255,255,.18)}6%,88%{stroke:#ff8fa3}100%{stroke:rgba(255,255,255,.18)}}
+@keyframes dblm{0%{stroke:rgba(255,255,255,.18)}6%,88%{stroke:#ff8fa3}100%{stroke:rgba(255,255,255,.18)}}
+@keyframes dblb{0%{stroke:rgba(255,255,255,.18)}6%,78%{stroke:#7cc4ff}90%,100%{stroke:rgba(255,255,255,.18)}}
+@keyframes dbf{0%{fill:#ff8fa3;fill-opacity:0}6%,85%{fill:#ff8fa3;fill-opacity:.9}95%,100%{fill:#ff8fa3;fill-opacity:0}}
+.hangmancard{background:#c2410c;color:#fff1e6}
+.hangmancard h2{color:#fff}
+.hangmancard .art{gap:22px;padding-bottom:10px;height:auto;align-items:flex-end}
+.hangmancard .hmword{display:flex;gap:6px}
+.hangmancard .hmword b{width:22px;height:28px;border-bottom:3px solid #fff;display:grid;place-items:center;font-family:"Geist",system-ui,sans-serif;font-size:1.05rem}
+.hangmancard .hmword b.q::after{content:"";animation:hml 5s infinite}
+.hangmancard .hmword b.q:nth-child(2)::after{animation-name:hmu}
+.hangmancard .hmword b.q:nth-child(4)::after{animation-name:hmn}
+.hangmancard .hmword b.q:nth-child(5)::after{animation-name:hmy}
+@keyframes hmu{0%,30%{content:""}35%,100%{content:"U"}}
+@keyframes hmn{0%,55%{content:""}60%,100%{content:"N"}}
+@keyframes hmy{0%,80%{content:""}85%,100%{content:"Y"}}
+.hangmancard .hmballs{display:flex;gap:4px;align-items:flex-end;height:34px}
+.hangmancard .hmballs i{width:14px;height:17px;border-radius:50%;border:1.5px solid #2b2622;position:relative}
+.hangmancard .hmballs i:nth-child(1){background:#ffd23f}.hangmancard .hmballs i:nth-child(2){background:#7cc4ff}.hangmancard .hmballs i:nth-child(3){background:#86efac;animation:hmpop 5s infinite 1.1s}.hangmancard .hmballs i:nth-child(4){background:#c4b5fd}.hangmancard .hmballs i:nth-child(5){background:#f9a8d4;animation:hmpop 5s infinite 2.6s}
+@keyframes hmpop{0%,8%{transform:scale(1);opacity:1}12%{transform:scale(1.4);opacity:.6}16%,90%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+.grid .card:nth-child(13){animation-delay:.84s}.grid .card:nth-child(14){animation-delay:.91s}
 </style>
 </head>
 <body>
@@ -293,6 +325,22 @@ h1,.card h2,.step strong,.logo h1{font-family:"Geist",ui-sans-serif,-apple-syste
       <h2>Straight Face</h2>
       <p>don't smile, the camera is watching</p>
       <div class="art"><span class="face"></span><span class="meter"><i></i></span></div>
+    </a>
+
+    <a class="card dotsbox wide" href="dots.html">
+      <h2>Dots &amp; Boxes</h2>
+      <p>draw lines, close boxes, go again</p>
+      <div class="art"><svg class="dbart" viewBox="0 0 150 54" aria-hidden="true">
+        <rect class="db1" x="9" y="9" width="36" height="36" rx="3"/><rect class="db2" x="57" y="9" width="36" height="36" rx="3"/>
+        <g stroke-width="4" stroke-linecap="round"><path class="l1" d="M6 6 H48"/><path class="l2" d="M6 6 V48"/><path class="l3" d="M6 48 H48"/><path class="l4" d="M48 6 V48"/><path class="l5" d="M48 6 H96"/><path class="l6" d="M96 6 V48"/><path class="l7" d="M48 48 H96"/><path class="l8" d="M96 6 H144"/></g>
+        <g fill="#fff"><circle cx="6" cy="6" r="4"/><circle cx="48" cy="6" r="4"/><circle cx="96" cy="6" r="4"/><circle cx="144" cy="6" r="4"/><circle cx="6" cy="48" r="4"/><circle cx="48" cy="48" r="4"/><circle cx="96" cy="48" r="4"/><circle cx="144" cy="48" r="4"/></g>
+      </svg></div>
+    </a>
+
+    <a class="card hangmancard wide" href="hangman.html">
+      <h2>Hangman</h2>
+      <p>guess letters before the balloons pop</p>
+      <div class="art"><div class="hmword"><b>S</b><b class="q"></b><b>N</b><b class="q"></b><b class="q"></b></div><div class="hmballs"><i></i><i></i><i></i><i></i><i></i></div></div>
     </a>
   </div>
 

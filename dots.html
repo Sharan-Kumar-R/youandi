@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Dots and Boxes</title>
+<meta name="description" content="Take turns drawing lines. Close a box to claim it and go again. Join my room!">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YouAndI">
+<meta property="og:title" content="Dots and Boxes · YouAndI">
+<meta property="og:description" content="Take turns drawing lines. Close a box to claim it and go again. Join my room!">
+<meta property="og:url" content="https://youandi.route34solutions.com/dots.html">
+<meta property="og:image" content="https://youandi.route34solutions.com/og/dots.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dots and Boxes · YouAndI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dots and Boxes · YouAndI">
+<meta name="twitter:description" content="Take turns drawing lines. Close a box to claim it and go again. Join my room!">
+<meta name="twitter:image" content="https://youandi.route34solutions.com/og/dots.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#f4f2ee;--card:#ffffff;--ink:#1f1d1a;--muted:#7d776c;--line:#e2ddd2;
+  --accent:#0f766e;--me:#ff5f7e;--them:#3b82f6;--dot:#1f1d1a;--idle:#e7e2d8;
+  --shadow:0 6px 24px rgba(31,29,26,.10);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:600px;margin:0 auto;padding:16px}
+h1{font-size:2.4rem;margin:8px 0 4px;text-align:center}
+h1 span{color:var(--accent)}
+.sub{text-align:center;color:var(--muted);margin:0 0 24px}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-weight:500;margin-bottom:4px}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+label{display:block;font-weight:600;margin-bottom:6px}
+.inp{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;outline:none;font-size:1rem}
+.inp:focus{border-color:var(--accent)}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:1rem}
+.btn.alt{background:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center}
+.row .inp{flex:1}
+.or{text-align:center;color:var(--muted);margin:14px 0}
+.code{font-size:3rem;font-weight:700;letter-spacing:.3em;text-align:center;color:var(--accent);margin:8px 0}
+.center{text-align:center}
+.dots::after{content:"";animation:dots 1.4s infinite}
+@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+.rules{color:var(--muted);font-size:.9rem;line-height:1.55}
+.rules b{color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;cursor:pointer}
+.chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips button:disabled{cursor:default;opacity:.85}
+.top{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+.pl{flex:1;background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;min-width:0;transition:box-shadow .2s}
+.pl.turn{box-shadow:0 0 0 3px var(--c),var(--shadow)}
+.pl i{width:14px;height:14px;border-radius:4px;flex:none;background:var(--c)}
+.pl .nm{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl b{margin-left:auto;font-family:"Geist",sans-serif;font-size:1.6rem}
+.status{text-align:center;font-weight:700;margin:4px 0 10px;min-height:1.5em}
+.board{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:14px}
+svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ln{stroke:var(--idle);stroke-width:7;stroke-linecap:round;transition:stroke .15s}
+.hit{stroke:transparent;stroke-width:26;cursor:pointer}
+.myturn .hit:hover + .ln{stroke:#bdb5a6}
+.ln.me{stroke:var(--me)}.ln.them{stroke:var(--them)}
+.ln.last{stroke-width:9}
+.box{transition:fill .25s}
+.box.me{fill:var(--me);fill-opacity:.22}.box.them{fill:var(--them);fill-opacity:.22}
+.box.pop{animation:pop .45s ease}
+@keyframes pop{0%{fill-opacity:.6}100%{fill-opacity:.22}}
+.boxlbl{font-family:"Geist",sans-serif;font-weight:800;font-size:15px;text-anchor:middle;dominant-baseline:central}
+.dot{fill:var(--dot)}
+.hint{text-align:center;color:var(--muted);font-size:.85rem;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:10;max-width:90vw;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(31,29,26,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal .card{max-width:420px;width:100%;text-align:center;margin:0}
+.modal h2{margin:0 0 6px;font-size:1.8rem}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.res div{background:var(--bg);border-radius:12px;padding:10px}
+.res small{display:block;color:var(--muted)}
+.res b{font-family:"Geist",sans-serif;font-size:1.6rem}
+[data-theme="dark"]{--dot:#f1efe9;--idle:#33333c}
+</style>
+<meta name="theme-color" content="#f8f4ec">
+<link rel="icon" href="icons/dots.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="lobby" class="screen">
+    <a href="./" class="back">&larr; All games</a>
+    <img class="gicon" src="icons/dots.svg" alt="" width="72" height="72">
+    <h1>Dots &amp; <span>Boxes</span></h1>
+    <p class="sub">Take turns drawing lines. Close a box to claim it and go again.</p>
+    <div class="card">
+      <label for="name">Your name</label>
+      <input id="name" class="inp" maxlength="16" placeholder="Your name">
+    </div>
+    <div class="card">
+      <button id="createBtn" class="btn" style="width:100%">Create a room</button>
+      <div class="or">or join a friend</div>
+      <div class="row">
+        <input id="joinCode" class="inp" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.2em">
+        <button id="joinBtn" class="btn alt">Join</button>
+      </div>
+    </div>
+    <div class="card rules">
+      <b>How it works</b><br>
+      Tap between two dots to draw a line.<br>
+      Draw the 4th side of a box to claim it, then you <b>go again</b>.<br>
+      Most boxes when the grid is full wins. Tip: don't draw the 3rd side of a box.
+    </div>
+  </section>
+
+  <section id="wait" class="screen" hidden>
+    <h1>Dots &amp; <span>Boxes</span></h1>
+    <div class="card center">
+      <p>Send this code to your friend</p>
+      <div class="code" id="roomCode">----</div>
+      <button id="copyBtn" class="btn ghost">Copy invite link</button>
+      <p class="dots" style="margin-top:18px;color:var(--muted)">Waiting for player 2</p>
+    </div>
+  </section>
+
+  <section id="setup" class="screen" hidden>
+    <h1>Dots &amp; <span>Boxes</span></h1>
+    <div class="card" style="display:grid;gap:14px">
+      <div><label>Board size</label><div class="chips" id="sizes"></div></div>
+      <button class="btn" id="startBtn">Start</button>
+      <p class="center" id="setupNote" style="color:var(--muted);margin:0"></p>
+    </div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <div class="top">
+      <div class="pl" id="meBox" style="--c:var(--me)"><i></i><div class="nm" id="meName">You</div><b id="meScore">0</b></div>
+      <div class="pl" id="themBox" style="--c:var(--them)"><i></i><div class="nm" id="themName">Player 2</div><b id="themScore">0</b></div>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="board"><svg id="svg"></svg></div>
+    <p class="hint">Tap the gap between two dots. Closing a box gives you another turn.</p>
+  </section>
+
+</div>
+<div class="modal" id="modal" hidden><div class="card" id="modalCard"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const PREFIX = 'doodleduel-dots-';
+const SP = 60, PAD = 18;
+
+let peer=null, conn=null, me='host', other='guest', myName='', partnerName='Player 2';
+let size=5, phase='idle', gameNo=0, turn='host', wins={host:0,guest:0};
+let H=[], V=[], B=[], scores={host:0,guest:0}, last=null;
+
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id); }
+function toast(msg, ms=2000){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true, ms); }
+function send(m){ if(conn && conn.open) conn.send(m); }
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function code4(){ const a='ABCDEFGHJKMNPQRSTUVWXYZ'; let s=''; for(let i=0;i<4;i++) s+=a[Math.floor(Math.random()*a.length)]; return s; }
+function getName(){ const n=$('#name').value.trim() || (me==='host'?'Player 1':'Player 2'); try{localStorage.setItem('dd-name',n);}catch(e){} return n; }
+
+function createRoom(){
+  me='host'; other='guest'; myName=getName();
+  const code=code4();
+  peer=new Peer(PREFIX+code);
+  peer.on('open',()=>{
+    $('#roomCode').textContent=code;
+    $('#copyBtn').onclick=()=>{
+      const link=location.origin+location.pathname+'?room='+code;
+      if(navigator.share) navigator.share({title:'Dots and Boxes',text:'Join my Dots and Boxes game! Code: '+code,url:link}).catch(()=>{});
+      else navigator.clipboard.writeText(link).then(()=>toast('Link copied!'),()=>toast(link,6000));
+    };
+    show('wait');
+  });
+  peer.on('connection',c=>{ if(conn){ c.on('open',()=>c.close()); return; } setupConn(c); });
+  peer.on('error',e=>{ if(e.type==='unavailable-id'){ peer.destroy(); createRoom(); } else toast('Connection problem: '+e.type); });
+}
+
+function joinRoom(){
+  const code=$('#joinCode').value.trim().toUpperCase();
+  if(code.length!==4){ toast('Enter the 4-letter code'); return; }
+  me='guest'; other='host'; myName=getName();
+  $('#joinBtn').disabled=true; $('#joinBtn').textContent='...';
+  peer=new Peer();
+  peer.on('open',()=>setupConn(peer.connect(PREFIX+code,{reliable:true})));
+  peer.on('error',e=>{ $('#joinBtn').disabled=false; $('#joinBtn').textContent='Join'; toast(e.type==='peer-unavailable'?'Room not found. Check the code.':'Connection problem: '+e.type); });
+}
+
+function setupConn(c){
+  conn=c;
+  c.on('open',()=>send({t:'hello',name:myName}));
+  c.on('data',onMsg);
+  c.on('close',partnerLeft);
+  c.on('error',partnerLeft);
+}
+
+function partnerLeft(){
+  if(phase==='left') return;
+  phase='left';
+  openModal(`<h2>${esc(partnerName)} left</h2><p style="color:var(--muted)">The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`);
+}
+
+function onMsg(m){
+  switch(m.t){
+    case 'hello': partnerName=m.name||'Player 2'; toSetup(); break;
+    case 'size': size=m.n; renderSetup(); break;
+    case 'start': startGame(m.n, m.turn, m.g); break;
+    case 'line': applyLine(m.d, m.r, m.c, other); break;
+    case 'setup': closeModal(); toSetup(); break;
+  }
+}
+
+function toSetup(){ phase='setup'; show('setup'); renderSetup(); }
+function renderSetup(){
+  const host=me==='host';
+  $('#sizes').innerHTML=[[3,'3×3 quick'],[4,'4×4'],[5,'5×5'],[6,'6×6 long']].map(([n,l])=>`<button data-n="${n}" class="${size===n?'on':''}" ${host?'':'disabled'}>${l}</button>`).join('');
+  $('#sizes').querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(!host) return; size=+b.dataset.n; send({t:'size',n:size}); renderSetup(); });
+  $('#startBtn').hidden=!host;
+  $('#setupNote').innerHTML = host ? `Playing with ${esc(partnerName)}` : `<span class="dots">${esc(partnerName)} is choosing the board size</span>`;
+}
+
+function hostStart(){
+  if(me!=='host'||phase!=='setup') return;
+  gameNo++;
+  const t=gameNo%2===1?'host':'guest';
+  send({t:'start',n:size,turn:t,g:gameNo}); startGame(size,t,gameNo);
+}
+
+function startGame(n, t, g){
+  closeModal();
+  size=n; turn=t; gameNo=g; phase='play'; last=null;
+  H=Array.from({length:n+1},()=>Array(n).fill(null));
+  V=Array.from({length:n},()=>Array(n+1).fill(null));
+  B=Array.from({length:n},()=>Array(n).fill(null));
+  scores={host:0,guest:0};
+  show('game'); buildSvg(); render();
+}
+
+function buildSvg(){
+  const n=size, W=PAD*2+SP*n;
+  const svg=$('#svg'); svg.setAttribute('viewBox',`0 0 ${W} ${W}`);
+  let h='';
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) h+=`<rect class="box" id="b${r}_${c}" x="${PAD+c*SP+5}" y="${PAD+r*SP+5}" width="${SP-10}" height="${SP-10}" rx="6" fill="transparent"/><text class="boxlbl" id="t${r}_${c}" x="${PAD+c*SP+SP/2}" y="${PAD+r*SP+SP/2}"></text>`;
+  for(let r=0;r<=n;r++) for(let c=0;c<n;c++){ const x1=PAD+c*SP, y=PAD+r*SP; h+=`<g data-d="h" data-r="${r}" data-c="${c}"><line class="hit" x1="${x1+8}" y1="${y}" x2="${x1+SP-8}" y2="${y}"/><line class="ln" id="h${r}_${c}" x1="${x1+8}" y1="${y}" x2="${x1+SP-8}" y2="${y}"/></g>`; }
+  for(let r=0;r<n;r++) for(let c=0;c<=n;c++){ const x=PAD+c*SP, y1=PAD+r*SP; h+=`<g data-d="v" data-r="${r}" data-c="${c}"><line class="hit" x1="${x}" y1="${y1+8}" x2="${x}" y2="${y1+SP-8}"/><line class="ln" id="v${r}_${c}" x1="${x}" y1="${y1+8}" x2="${x}" y2="${y1+SP-8}"/></g>`; }
+  for(let r=0;r<=n;r++) for(let c=0;c<=n;c++) h+=`<circle class="dot" cx="${PAD+c*SP}" cy="${PAD+r*SP}" r="5.5"/>`;
+  svg.innerHTML=h;
+  svg.querySelectorAll('g[data-d]').forEach(g=>g.addEventListener('pointerdown',e=>{ e.preventDefault(); tapLine(g.dataset.d,+g.dataset.r,+g.dataset.c); }));
+}
+
+function tapLine(d,r,c){
+  if(phase!=='play' || turn!==me) return;
+  const arr=d==='h'?H:V; if(arr[r][c]) return;
+  send({t:'line',d,r,c}); applyLine(d,r,c,me);
+}
+
+function boxDone(r,c){ return H[r][c]&&H[r+1][c]&&V[r][c]&&V[r][c+1]; }
+
+function applyLine(d,r,c,who){
+  if(phase!=='play' || turn!==who) return;
+  const arr=d==='h'?H:V; if(arr[r][c]) return;
+  arr[r][c]=who; last={d,r,c};
+  const cand = d==='h' ? [[r-1,c],[r,c]] : [[r,c-1],[r,c]];
+  let closed=[];
+  for(const [br,bc] of cand){ if(br<0||bc<0||br>=size||bc>=size) continue; if(!B[br][bc] && boxDone(br,bc)){ B[br][bc]=who; scores[who]++; closed.push([br,bc]); } }
+  if(!closed.length) turn = who==='host'?'guest':'host';
+  render(closed);
+  const total=size*size;
+  if(scores.host+scores.guest===total) endGame();
+}
+
+function render(closed=[]){
+  $('#meName').textContent=myName+' (you)'; $('#themName').textContent=partnerName;
+  $('#meScore').textContent=scores[me]; $('#themScore').textContent=scores[other];
+  $('#meBox').classList.toggle('turn', phase==='play' && turn===me);
+  $('#themBox').classList.toggle('turn', phase==='play' && turn===other);
+  $('#svg').classList.toggle('myturn', phase==='play' && turn===me);
+  for(let r=0;r<=size;r++) for(let c=0;c<size;c++){ const el=$(`#h${r}_${c}`); const o=H[r][c]; el.setAttribute('class','ln'+(o?(o===me?' me':' them'):'')+(last&&last.d==='h'&&last.r===r&&last.c===c?' last':'')); }
+  for(let r=0;r<size;r++) for(let c=0;c<=size;c++){ const el=$(`#v${r}_${c}`); const o=V[r][c]; el.setAttribute('class','ln'+(o?(o===me?' me':' them'):'')+(last&&last.d==='v'&&last.r===r&&last.c===c?' last':'')); }
+  for(let r=0;r<size;r++) for(let c=0;c<size;c++){
+    const o=B[r][c], el=$(`#b${r}_${c}`), t=$(`#t${r}_${c}`);
+    el.setAttribute('class','box'+(o?(o===me?' me':' them'):''));
+    t.textContent = o ? (o===me?myName:partnerName).slice(0,1).toUpperCase() : '';
+    t.setAttribute('fill', o===me?'var(--me)':'var(--them)');
+  }
+  closed.forEach(([r,c])=>{ const el=$(`#b${r}_${c}`); el.classList.remove('pop'); void el.getBBox; el.classList.add('pop'); });
+  const st=$('#status');
+  if(phase!=='play') st.textContent='Game over';
+  else if(closed.length) st.innerHTML = turn===me ? `<span style="color:var(--me)">Box claimed! Go again</span>` : `<span style="color:var(--them)">${esc(partnerName)} claimed a box and goes again</span>`;
+  else st.innerHTML = turn===me ? 'Your turn: draw a line' : `<span class="dots">${esc(partnerName)} is thinking</span>`;
+}
+
+function endGame(){
+  phase='over';
+  const a=scores[me], b=scores[other];
+  const w = a===b ? null : a>b ? me : other;
+  if(w) wins[w]++;
+  render();
+  setTimeout(()=>{
+    openModal(`<h2>${!w?"It's a tie!":w===me?'You win!':esc(partnerName)+' wins!'}</h2>
+      <div class="res"><div><small>You</small><b>${a}</b><small>boxes</small></div><div><small>${esc(partnerName)}</small><b>${b}</b><small>boxes</small></div></div>
+      <p style="color:var(--muted)">Games won: you ${wins[me]} · ${esc(partnerName)} ${wins[other]}</p>
+      ${me==='host'?'<button class="btn" id="againBtn" style="width:100%">Play again</button>':`<p class="dots" style="color:var(--muted)">Waiting for ${esc(partnerName)} to start a new game</p>`}`);
+    if(me==='host') $('#againBtn').onclick=()=>{ closeModal(); send({t:'setup'}); toSetup(); };
+  },700);
+}
+
+function openModal(html){ $('#modalCard').innerHTML=html; $('#modal').hidden=false; }
+function closeModal(){ $('#modal').hidden=true; }
+
+$('#createBtn').onclick=createRoom;
+$('#joinBtn').onclick=joinRoom;
+$('#joinCode').addEventListener('keydown',e=>{ if(e.key==='Enter') joinRoom(); });
+$('#startBtn').onclick=hostStart;
+window.addEventListener('beforeunload',()=>{ if(peer) peer.destroy(); });
+
+try{ const n=localStorage.getItem('dd-name'); if(n) $('#name').value=n; }catch(e){}
+const roomParam=new URLSearchParams(location.search).get('room');
+if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join',4000); }
+</script>
+</body>
+</html>
