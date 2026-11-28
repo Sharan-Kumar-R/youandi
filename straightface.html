@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Straight Face</title>
+<meta name="description" content="Try to make the other player smile. The camera knows when you crack. Join my room!">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YouAndI">
+<meta property="og:title" content="Straight Face · YouAndI">
+<meta property="og:description" content="Try to make the other player smile. The camera knows when you crack. Join my room!">
+<meta property="og:url" content="https://sharan-kumar-r.github.io/youandi/straightface.html">
+<meta property="og:image" content="https://sharan-kumar-r.github.io/youandi/og/straightface.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Straight Face · YouAndI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Straight Face · YouAndI">
+<meta name="twitter:description" content="Try to make the other player smile. The camera knows when you crack. Join my room!">
+<meta name="twitter:image" content="https://sharan-kumar-r.github.io/youandi/og/straightface.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#fff3f6;--card:#ffffff;--ink:#2b2d42;--muted:#8a8da3;--line:#f6d3dd;
+  --accent:#e63e6d;--good:#22b573;--bad:#ef476f;
+  --shadow:0 6px 24px rgba(230,62,109,.15);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:680px;margin:0 auto;padding:16px}
+h1{font-size:2.4rem;margin:8px 0 4px;text-align:center}
+h1 span{color:var(--accent)}
+.sub{text-align:center;color:var(--muted);margin:0 0 24px}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-weight:500;margin-bottom:4px}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+label{display:block;font-weight:600;margin-bottom:6px}
+.inp{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;outline:none;font-size:1rem}
+.inp:focus{border-color:var(--accent)}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:1rem}
+.btn.alt{background:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center}
+.row .inp{flex:1}
+.or{text-align:center;color:var(--muted);margin:14px 0}
+.code{font-size:3rem;font-weight:700;letter-spacing:.3em;text-align:center;color:var(--accent);margin:8px 0}
+.center{text-align:center}
+.dots::after{content:"";animation:dots 1.4s infinite}
+@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+.note{color:var(--muted);font-size:.85rem;text-align:center;margin-top:10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.score{background:var(--card);border-radius:14px;padding:8px 12px;box-shadow:var(--shadow);min-width:100px}
+.score small{display:block;color:var(--muted);font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.score b{font-family:"Geist",sans-serif;font-size:1.4rem}
+.clock{font-family:"Geist",sans-serif;font-weight:900;font-size:2rem;min-width:70px;text-align:center}
+.role{text-align:center;margin:4px 0 12px}
+.role h2{margin:0;font-family:"Geist",sans-serif;font-weight:900;font-size:clamp(1.6rem,7vw,2.4rem);letter-spacing:-.03em}
+.role p{margin:4px 0 0;color:var(--muted);font-weight:600}
+.cam{position:relative;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#2b2d42;box-shadow:var(--shadow);max-width:520px;margin:0 auto}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam .msg{position:absolute;inset:0;display:grid;place-items:center;color:#d7d8e6;font-weight:600;text-align:center;padding:16px}
+.cam .warn{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--bad);color:#fff;font-weight:700;padding:4px 12px;border-radius:999px;font-size:.85rem}
+.gauge{max-width:520px;margin:14px auto 0}
+.gauge .bar{height:26px;border-radius:999px;background:var(--line);overflow:hidden;position:relative}
+.gauge .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#22b573,#f5b700,#ef476f);transition:width .12s linear}
+.gauge .bar s{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px}
+.gauge .lbl{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:4px;font-weight:600}
+.big{font-family:"Geist",sans-serif;font-weight:900;font-size:clamp(3.5rem,18vw,6rem);text-align:center;line-height:1;margin:10px 0}
+.prompt{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px;text-align:center;font-weight:700;font-size:1.2rem;margin:10px auto;max-width:520px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.status{text-align:center;font-weight:600;margin:12px 0;min-height:1.4em}
+.crack{animation:shake .5s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:10;max-width:90vw;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(43,45,66,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal .card{max-width:420px;width:100%;text-align:center;margin:0}
+.modal h2{margin:0 0 6px;font-size:1.8rem}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.res div{background:var(--bg);border-radius:12px;padding:10px}
+.res small{display:block;color:var(--muted)}
+.res b{font-family:"Geist",sans-serif;font-size:1.6rem}
+</style>
+<meta name="theme-color" content="#f8f4ec">
+<link rel="icon" href="icons/straightface.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="lobby" class="screen">
+    <a href="./" class="back">&larr; All games</a>
+    <img class="gicon" src="icons/straightface.svg" alt="" width="72" height="72">
+    <h1>Straight <span>Face</span></h1>
+    <p class="sub">One tries to make the other smile. The camera knows when you crack.</p>
+    <div class="card">
+      <label for="name">Your name</label>
+      <input id="name" class="inp" maxlength="16" placeholder="Your name">
+    </div>
+    <div class="card">
+      <button id="createBtn" class="btn" style="width:100%">Create a room</button>
+      <div class="or">or join a friend</div>
+      <div class="row">
+        <input id="joinCode" class="inp" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.2em">
+        <button id="joinBtn" class="btn alt">Join</button>
+      </div>
+    </div>
+    <p class="note">Smile detection runs on your own device. No video is sent anywhere, only a smile score.</p>
+  </section>
+
+  <section id="wait" class="screen" hidden>
+    <h1>Straight <span>Face</span></h1>
+    <div class="card center">
+      <p>Send this code to your friend</p>
+      <div class="code" id="roomCode">----</div>
+      <button id="copyBtn" class="btn ghost">Copy invite link</button>
+      <p class="dots" style="margin-top:18px;color:var(--muted)">Waiting for player 2</p>
+    </div>
+  </section>
+
+  <section id="setup" class="screen" hidden>
+    <h1>Straight <span>Face</span></h1>
+    <div class="cam" id="setupCam"><div class="msg" id="camMsg">Camera is off</div></div>
+    <div class="gauge"><div class="bar"><i id="setupFill"></i></div><div class="lbl"><span>Serious</span><span>Smiling</span></div></div>
+    <div class="status" id="setupStatus">Turn on the camera, then try smiling to test it.</div>
+    <div class="actions">
+      <button class="btn ghost" id="camBtn">Turn on camera</button>
+      <button class="btn" id="readyBtn" disabled>I'm ready</button>
+    </div>
+    <p class="note" id="readyNote"></p>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <div class="top">
+      <div class="score"><small id="meName">You</small><b id="meScore">0</b></div>
+      <div class="clock" id="clock">30</div>
+      <div class="score" style="text-align:right"><small id="themName">Player 2</small><b id="themScore">0</b></div>
+    </div>
+    <div class="role" id="role"></div>
+
+    <div id="stoneView" hidden>
+      <div class="cam" id="gameCam"><div class="warn" id="faceWarn" hidden>Face not visible</div></div>
+      <div class="gauge"><div class="bar"><i id="stoneFill"></i><s id="stoneLine"></s></div><div class="lbl"><span>Serious</span><span>Cracked</span></div></div>
+      <div class="actions" id="manualBox" hidden><button class="btn ghost" id="laughBtn">I laughed</button></div>
+    </div>
+
+    <div id="jesterView" hidden>
+      <div class="prompt" id="prompt"></div>
+      <div class="gauge"><div class="bar"><i id="jesterFill"></i><s id="jesterLine"></s></div><div class="lbl"><span>Stone cold</span><span>About to crack</span></div></div>
+      <div class="actions"><button class="btn ghost" id="newPrompt">Another idea</button></div>
+    </div>
+
+    <div class="status" id="status"></div>
+  </section>
+
+</div>
+<div class="modal" id="modal" hidden><div class="card" id="modalCard"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const PREFIX = 'doodleduel-face-';
+const ROUNDS = 6, ROUND_TIME = 30, BONUS = 10, CRACK_MS = 350, BETWEEN = 3500;
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const PROMPTS = ["Tell your worst joke, with full confidence","Do your best impression of a strict teacher","Make the strangest face you can","Stare at them without blinking, then wink","Sing a song in a very serious voice","Pretend you're a news reader with breaking news about a sandwich","Do a slow-motion dramatic fall","Talk like a robot that's very tired","Explain your day like a nature documentary","Act like a cat that saw a cucumber","Whisper something totally random","Do an over-the-top sad face","Pretend to sneeze for ten seconds","Mime eating something extremely spicy","Introduce yourself like a game show host","Wiggle your eyebrows as fast as you can","Say a tongue twister three times fast","Make a sound effect of a dinosaur","Pretend your hand is a puppet and let it talk","Give a motivational speech about socks"];
+
+let peer=null, conn=null, me='host', other='guest', myName='', partnerName='Player 2';
+let stream=null, landmarker=null, camOn=false, manual=false;
+let meReady=false, themReady=false, phase='idle';
+let scores={host:0,guest:0}, round=0, stone='host', timeLeft=ROUND_TIME, timerId=null, nextTimer=null;
+let detecting=false, lastVideoTime=-1, base=null, baseSamples=[], overSince=0, noFaceMs=0, lastTick=0, roundStart=0, lastMeter=0, cracked=false;
+let threshold=0.5, promptIdx=0, promptOrder=[];
+
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id); }
+function toast(msg, ms=2500){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true, ms); }
+function send(m){ if(conn && conn.open) conn.send(m); }
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function code4(){ const a='ABCDEFGHJKMNPQRSTUVWXYZ'; let s=''; for(let i=0;i<4;i++) s+=a[Math.floor(Math.random()*a.length)]; return s; }
+function getName(){ const n=$('#name').value.trim() || (me==='host'?'Player 1':'Player 2'); try{localStorage.setItem('dd-name',n);}catch(e){} return n; }
+function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function createRoom(){
+  me='host'; other='guest'; myName=getName();
+  const code=code4();
+  peer=new Peer(PREFIX+code);
+  peer.on('open',()=>{
+    $('#roomCode').textContent=code;
+    $('#copyBtn').onclick=()=>{
+      const link=location.origin+location.pathname+'?room='+code;
+      if(navigator.share) navigator.share({title:'Straight Face',text:'Join my Straight Face game! Code: '+code,url:link}).catch(()=>{});
+      else navigator.clipboard.writeText(link).then(()=>toast('Link copied!'),()=>toast(link,6000));
+    };
+    show('wait');
+  });
+  peer.on('connection',c=>{ if(conn){ c.on('open',()=>c.close()); return; } setupConn(c); });
+  peer.on('error',e=>{ if(e.type==='unavailable-id'){ peer.destroy(); createRoom(); } else toast('Connection problem: '+e.type); });
+}
+
+function joinRoom(){
+  const code=$('#joinCode').value.trim().toUpperCase();
+  if(code.length!==4){ toast('Enter the 4-letter code'); return; }
+  me='guest'; other='host'; myName=getName();
+  $('#joinBtn').disabled=true; $('#joinBtn').textContent='...';
+  peer=new Peer();
+  peer.on('open',()=>setupConn(peer.connect(PREFIX+code,{reliable:true})));
+  peer.on('error',e=>{ $('#joinBtn').disabled=false; $('#joinBtn').textContent='Join'; toast(e.type==='peer-unavailable'?'Room not found. Check the code.':'Connection problem: '+e.type); });
+}
+
+function setupConn(c){
+  conn=c;
+  c.on('open',()=>send({t:'hello',name:myName}));
+  c.on('data',onMsg);
+  c.on('close',partnerLeft);
+  c.on('error',partnerLeft);
+}
+
+function partnerLeft(){
+  if(phase==='left') return;
+  phase='left'; clearInterval(timerId); clearTimeout(nextTimer);
+  openModal(`<h2>${esc(partnerName)} left</h2><p style="color:var(--muted)">The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`);
+}
+
+function onMsg(m){
+  switch(m.t){
+    case 'hello': partnerName=m.name||'Player 2'; toSetup(); break;
+    case 'ready': themReady=true; renderSetup(); if(me==='host') maybeStart(); break;
+    case 'unready': themReady=false; renderSetup(); break;
+    case 'round': beginRound(m.r, m.stone); break;
+    case 'tick': timeLeft=m.time; $('#clock').textContent=Math.max(0,timeLeft); break;
+    case 'm': setJesterMeter(m.v, m.th); break;
+    case 'crack': if(me==='host') hostEnd(m.at, m.why); break;
+    case 'end': showRoundEnd(m); break;
+    case 'final': showFinal(m); break;
+    case 'again': if(phase==='final'){ closeModal(); toSetup(); } break;
+  }
+}
+
+async function loadModel(){
+  if(landmarker) return landmarker;
+  const vision = await import(MP + '/vision_bundle.mjs');
+  const fileset = await vision.FilesetResolver.forVisionTasks(MP + '/wasm');
+  const opts = d => ({baseOptions:{modelAssetPath:MODEL, delegate:d}, outputFaceBlendshapes:true, runningMode:'VIDEO', numFaces:1});
+  try{ landmarker = await vision.FaceLandmarker.createFromOptions(fileset, opts('GPU')); }
+  catch(e){ landmarker = await vision.FaceLandmarker.createFromOptions(fileset, opts('CPU')); }
+  return landmarker;
+}
+
+async function startCamera(){
+  if(camOn) return;
+  $('#camBtn').disabled=true;
+  $('#camMsg').textContent='Starting camera…';
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+  }catch(e){
+    manual=true; $('#camMsg').textContent='Camera blocked. You can still play on honour: tap "I laughed" if you crack.';
+    $('#setupStatus').textContent='Playing without the camera.'; $('#camBtn').hidden=true; renderSetup(); return;
+  }
+  const v=document.createElement('video'); v.id='video'; v.playsInline=true; v.muted=true; v.autoplay=true; v.srcObject=stream;
+  $('#setupCam').innerHTML=''; $('#setupCam').appendChild(v);
+  await v.play().catch(()=>{});
+  camOn=true; $('#camBtn').hidden=true;
+  $('#setupStatus').innerHTML='<span class="dots">Loading the smile detector</span>';
+  try{
+    await loadModel();
+    $('#setupStatus').textContent='Ready. Try smiling and watch the bar move.';
+    startDetect();
+  }catch(e){
+    manual=true;
+    $('#setupStatus').textContent='Smile detector could not load. You can still play on honour.';
+  }
+  renderSetup();
+}
+
+function smileScore(res){
+  const bs=res && res.faceBlendshapes && res.faceBlendshapes[0];
+  if(!bs) return null;
+  const get=n=>{ const c=bs.categories.find(x=>x.categoryName===n); return c?c.score:0; };
+  return Math.max((get('mouthSmileLeft')+get('mouthSmileRight'))/2, get('jawOpen')*0.6);
+}
+
+function startDetect(){
+  if(detecting) return; detecting=true;
+  const loop=()=>{
+    const v=document.getElementById('video');
+    if(landmarker && v && v.readyState>=2 && v.currentTime!==lastVideoTime){
+      lastVideoTime=v.currentTime;
+      const res=landmarker.detectForVideo(v, performance.now());
+      onScore(smileScore(res));
+    }
+    requestAnimationFrame(loop);
+  };
+  loop();
+}
+
+function onScore(s){
+  const now=performance.now();
+  const dt=lastTick?now-lastTick:16; lastTick=now;
+  if(phase==='setup'){ $('#setupFill').style.width=((s||0)*100)+'%'; return; }
+  if(phase!=='round' || stone!==me || cracked) return;
+  $('#faceWarn').hidden = s!==null;
+  if(s===null){
+    noFaceMs+=dt;
+    if(noFaceMs>3000){ crackNow('hid'); }
+    return;
+  }
+  noFaceMs=Math.max(0,noFaceMs-dt);
+  const el=(now-roundStart)/1000;
+  if(el<1.2){ baseSamples.push(s); }
+  else if(base===null){
+    const b=baseSamples.length?baseSamples.sort((a,c)=>a-c)[Math.floor(baseSamples.length/2)]:0.1;
+    base=b; threshold=Math.min(0.85,Math.max(0.42,b+0.28));
+    $('#stoneLine').style.left=(threshold*100)+'%';
+  }
+  $('#stoneFill').style.width=(s*100)+'%';
+  if(now-lastMeter>120){ lastMeter=now; send({t:'m',v:+s.toFixed(2),th:+threshold.toFixed(2)}); }
+  if(base!==null && s>threshold){ if(!overSince) overSince=now; if(now-overSince>CRACK_MS) crackNow('smile'); }
+  else overSince=0;
+}
+
+function crackNow(why){
+  if(cracked || phase!=='round') return;
+  cracked=true;
+  const at=Math.max(0,(performance.now()-roundStart)/1000);
+  $('#gameCam').classList.remove('crack'); void $('#gameCam').offsetWidth; $('#gameCam').classList.add('crack');
+  if(me==='host') hostEnd(at, why); else send({t:'crack',at,why});
+}
+
+function toSetup(){
+  phase='setup'; meReady=false; themReady=false; scores={host:0,guest:0};
+  clearInterval(timerId); clearTimeout(nextTimer);
+  const v=document.getElementById('video');
+  if(v && v.parentElement!==$('#setupCam')){ $('#setupCam').innerHTML=''; $('#setupCam').appendChild(v); }
+  show('setup'); renderSetup();
+}
+
+function renderSetup(){
+  if(phase!=='setup') return;
+  const can=camOn||manual;
+  $('#readyBtn').disabled=!can || (camOn && !landmarker && !manual);
+  $('#readyBtn').textContent=meReady?'Not ready':"I'm ready";
+  $('#readyBtn').className=meReady?'btn ghost':'btn';
+  $('#readyNote').innerHTML = meReady ? (themReady?'Starting…':`<span class="dots">Waiting for ${esc(partnerName)}</span>`) : (themReady?`${esc(partnerName)} is ready`:'');
+}
+
+function toggleReady(){
+  if(phase!=='setup') return;
+  meReady=!meReady; send({t:meReady?'ready':'unready'}); renderSetup();
+  if(me==='host') maybeStart();
+}
+
+function maybeStart(){
+  if(!(meReady && themReady) || phase!=='setup') return;
+  hostRound(1);
+}
+
+function hostRound(r){
+  const st = r%2===1 ? 'host' : 'guest';
+  send({t:'round',r,stone:st}); beginRound(r,st);
+  clearInterval(timerId); timeLeft=ROUND_TIME; $('#clock').textContent=timeLeft;
+  timerId=setInterval(()=>{
+    timeLeft--; send({t:'tick',time:timeLeft}); $('#clock').textContent=Math.max(0,timeLeft);
+    if(timeLeft<=0){ clearInterval(timerId); hostEnd(ROUND_TIME,'survived'); }
+  },1000);
+}
+
+function beginRound(r, st){
+  round=r; stone=st; phase='round'; cracked=false; base=null; baseSamples=[]; overSince=0; noFaceMs=0; roundStart=performance.now(); lastTick=0;
+  show('game'); closeModal();
+  $('#meName').textContent=myName+' (you)'; $('#themName').textContent=partnerName;
+  $('#meScore').textContent=scores[me]; $('#themScore').textContent=scores[other];
+  $('#clock').textContent=ROUND_TIME;
+  $('#status').textContent='';
+  const iStone = st===me;
+  $('#stoneView').hidden=!iStone; $('#jesterView').hidden=iStone;
+  if(iStone){
+    $('#role').innerHTML=`<h2>Keep a straight face</h2><p>Round ${r} of ${ROUNDS} · ${esc(partnerName)} is trying to make you smile</p>`;
+    const v=document.getElementById('video');
+    if(v){ $('#gameCam').querySelectorAll('video').forEach(x=>x.remove()); $('#gameCam').prepend(v); }
+    $('#stoneFill').style.width='0%'; $('#stoneLine').style.left='50%';
+    $('#manualBox').hidden=!(manual || !landmarker);
+    if(manual || !landmarker){ $('#gameCam').innerHTML='<div class="cam msg" style="position:absolute;inset:0;display:grid;place-items:center;color:#d7d8e6">No camera. Be honest!</div>'; }
+  } else {
+    $('#role').innerHTML=`<h2>Make them smile!</h2><p>Round ${r} of ${ROUNDS} · Use the video call. Anything goes.</p>`;
+    if(!promptOrder.length) promptOrder=shuffle(PROMPTS);
+    nextPrompt();
+    setJesterMeter(0,0.5);
+  }
+}
+
+function nextPrompt(){ promptIdx=(promptIdx+1)%promptOrder.length; $('#prompt').textContent='Idea: '+promptOrder[promptIdx]; }
+
+function setJesterMeter(v, th){
+  $('#jesterFill').style.width=(v*100)+'%';
+  $('#jesterLine').style.left=(th*100)+'%';
+}
+
+function hostEnd(at, why){
+  if(phase!=='round') return;
+  clearInterval(timerId);
+  const survived = why==='survived';
+  const secs = survived ? ROUND_TIME : Math.floor(at);
+  const pts = secs + (survived?BONUS:0);
+  scores[stone]+=pts;
+  const m={t:'end', r:round, stone, secs, pts, why, scores:{...scores}};
+  send(m); showRoundEnd(m);
+  nextTimer=setTimeout(()=>{
+    if(round<ROUNDS) hostRound(round+1);
+    else { const f={t:'final',scores:{...scores}}; send(f); showFinal(f); }
+  },BETWEEN);
+}
+
+function showRoundEnd(m){
+  phase='between'; clearInterval(timerId); cracked=true;
+  scores=m.scores;
+  $('#meScore').textContent=scores[me]; $('#themScore').textContent=scores[other];
+  const iStone=m.stone===me;
+  let txt;
+  if(m.why==='survived') txt = iStone ? `Unbreakable! +${m.pts}` : `${esc(partnerName)} survived all ${ROUND_TIME} seconds. +${m.pts} to them`;
+  else if(m.why==='hid') txt = iStone ? `Face left the camera. Counted as a crack at ${m.secs}s. +${m.pts}` : `${esc(partnerName)} hid their face at ${m.secs}s. +${m.pts} to them`;
+  else txt = iStone ? `You cracked at ${m.secs}s! +${m.pts}` : `You cracked ${esc(partnerName)} at ${m.secs}s!`;
+  $('#status').innerHTML = txt + `<br><span class="dots" style="color:var(--muted);font-weight:500">Switching roles</span>`;
+}
+
+function showFinal(m){
+  phase='final'; clearInterval(timerId); clearTimeout(nextTimer);
+  scores=m.scores;
+  const a=scores[me], b=scores[other];
+  const title = a===b ? "It's a tie!" : a>b ? 'You win!' : `${esc(partnerName)} wins!`;
+  openModal(`<h2>${title}</h2><p style="color:var(--muted);margin:0">Points = seconds you kept a straight face (+${BONUS} for surviving a full round)</p>
+    <div class="res"><div><small>You</small><b>${a}</b></div><div><small>${esc(partnerName)}</small><b>${b}</b></div></div>
+    <button class="btn" id="againBtn" style="width:100%">Play again</button>`);
+  $('#againBtn').onclick=()=>{ if(phase!=='final') return; send({t:'again'}); closeModal(); toSetup(); };
+}
+
+function openModal(html){ $('#modalCard').innerHTML=html; $('#modal').hidden=false; }
+function closeModal(){ $('#modal').hidden=true; }
+
+$('#createBtn').onclick=createRoom;
+$('#joinBtn').onclick=joinRoom;
+$('#joinCode').addEventListener('keydown',e=>{ if(e.key==='Enter') joinRoom(); });
+$('#camBtn').onclick=startCamera;
+$('#readyBtn').onclick=toggleReady;
+$('#laughBtn').onclick=()=>crackNow('smile');
+$('#newPrompt').onclick=nextPrompt;
+window.addEventListener('beforeunload',()=>{ if(peer) peer.destroy(); if(stream) stream.getTracks().forEach(t=>t.stop()); });
+
+try{ const n=localStorage.getItem('dd-name'); if(n) $('#name').value=n; }catch(e){}
+const roomParam=new URLSearchParams(location.search).get('room');
+if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join',4000); }
+</script>
+</body>
+</html>

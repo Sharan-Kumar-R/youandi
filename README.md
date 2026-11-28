@@ -2,7 +2,7 @@
 
 Real-time 2-player browser games made to be played over a video call. Create a room, share a 4-letter code, and play.
 
-**▶ Play now: [sharan-kumar-r.github.io/duel-games](https://sharan-kumar-r.github.io/duel-games/)**
+**▶ Play now: [sharan-kumar-r.github.io/youandi](https://sharan-kumar-r.github.io/youandi/)**
 
 No sign-up, no install, no server. Works on desktop and mobile browsers.
 
@@ -80,6 +80,38 @@ Who has faster reflexes?
 - Each device times its own player from the moment its own screen turned green, so internet lag does not decide the winner
 - First to 5 points wins. Best and average reaction times are shown at the end
 
+### 🔎 Word Hunt
+A live word-search race.
+
+- Same 12×12 letter grid for both players, with 12 hidden words
+- Drag from the first letter to the last to claim a word. You see the other player's drag line live
+- Words run across, down and diagonally. **Hard** mode hides them backwards too
+- 13 themes and about 820 words: Everyday words, Mix of everything, Tamil movies, Tamil stars, Music, Indian cities, Cricketers, South Indian food, Animals, Fruits and veg, Countries, Sports, Jobs
+- Words don't repeat until a theme's list runs out
+
+### 🐦 Flap Duel
+Tap to fly through the gaps between stone columns.
+
+- Both players fly the exact same course at the same time and see each other's flyer
+- The game continues until **both** crash. After you crash you watch the other player live
+- Most gates passed wins. Wins and your best score are tracked
+- All art is drawn in code, no image files
+
+### 💎 Diamond Hunt
+A turn-based dig on a shared 7×7 board.
+
+- 💎 Diamond: +1 and you dig again
+- 💣 Bomb: lose 2 diamonds and your turn ends
+- Empty tile: shows how many bombs touch it, and your turn ends
+- Most diamonds when all are found wins
+
+### 😐 Straight Face
+One player tries to make the other smile over the video call.
+
+- The keeper's camera runs on-device smile detection ([MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker)). Only a smile score is sent, never video
+- Points = seconds you keep a straight face (+10 for surviving a full 30-second round)
+- Roles swap every round, 6 rounds total. Works without a camera on the honour system
+
 ## How to play
 
 1. Open the site and pick a game.
@@ -105,6 +137,10 @@ Each game is a single self-contained HTML file with no build step and no backend
 | `quiz.html` | Quiz Duel |
 | `mirror.html` | Mirror Me |
 | `reaction.html` | Reaction Duel |
+| `wordhunt.html` | Word Hunt |
+| `flap.html` | Flap Duel |
+| `diamond.html` | Diamond Hunt |
+| `straightface.html` | Straight Face |
 
 - **Peer-to-peer:** the two browsers connect directly over WebRTC using [PeerJS](https://peerjs.com/). The free PeerJS cloud server is used only to set up the connection; game data goes directly between players.
 - **One player runs each round:** the drawer or actor's browser runs the timer, checks guesses and keeps score, then syncs the state to the other player. In Bingo, both sides check their own lines after every call and agree on the winner. In Number Duel, each player's secret never leaves their browser until the game ends; their own browser scores the other player's guesses.
@@ -114,8 +150,8 @@ Each game is a single self-contained HTML file with no build step and no backend
 ## Run locally
 
 ```bash
-git clone https://github.com/Sharan-Kumar-R/duel-games.git
-cd duel-games
+git clone https://github.com/Sharan-Kumar-R/youandi.git
+cd youandi
 python -m http.server 8000
 ```
 
@@ -123,13 +159,17 @@ Then open `http://localhost:8000` in two browser tabs to try it out.
 
 ## Deploy your own
 
-Fork the repo, then go to **Settings → Pages**, choose the `main` branch and `/ (root)` folder, and save. Your copy will be live at `https://<your-username>.github.io/duel-games/`.
+Fork the repo, then go to **Settings → Pages**, choose the `main` branch and `/ (root)` folder, and save. Your copy will be live at `https://<your-username>.github.io/youandi/`.
 
 ## Customizing
 
 - **Doodle words:** edit `WORDS` in `doodle.html`. Round length: `ROUND_TIME`.
 - **Act It Out words and categories:** edit `DECK` in `charades.html`. Round length: `ROUND_TIME`.
 - **Colors and brush sizes:** edit `COLORS` and `SIZES` in `doodle.html`.
+
+## Camera and microphone on phones
+
+Mirror Me and Straight Face use the camera. On a phone, a browser usually cannot use the camera while WhatsApp, Meet or FaceTime is using it. Run the video call on one device and the game on another (for example, call on a laptop, play on the phone).
 
 ## Known limitations
 
