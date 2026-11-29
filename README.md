@@ -128,6 +128,13 @@ Guess the word before the balloons pop.
 - Guessing the word scores 3 points plus 1 per balloon left
 - Roles swap every round, 6 rounds in total
 
+### 🪢 Tap War
+A tug of war with your thumbs.
+
+- Tap the big button (or any key) as fast as you can when it says GO
+- Every tap pulls the rope towards you. Pull the flag into your zone to win the round instantly, or lead after 10 seconds
+- Best of 3 rounds. One device keeps the official rope position and taps are capped at a human-possible rate
+
 ## How to play
 
 1. Open the site and pick a game.
@@ -159,6 +166,7 @@ Each game is a single self-contained HTML file with no build step and no backend
 | `straightface.html` | Straight Face |
 | `dots.html` | Dots and Boxes |
 | `hangman.html` | Hangman |
+| `tapwar.html` | Tap War |
 
 - **Peer-to-peer:** the two browsers connect directly over WebRTC using [PeerJS](https://peerjs.com/). The free PeerJS cloud server is used only to set up the connection; game data goes directly between players.
 - **One player runs each round:** the drawer or actor's browser runs the timer, checks guesses and keeps score, then syncs the state to the other player. In Bingo, both sides check their own lines after every call and agree on the winner. In Number Duel, each player's secret never leaves their browser until the game ends; their own browser scores the other player's guesses.

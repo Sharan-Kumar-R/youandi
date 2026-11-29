@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tap War</title>
+<meta name="description" content="A tug of war with your thumbs. Tap faster to pull the rope to your side. Join my room!">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YouAndI">
+<meta property="og:title" content="Tap War · YouAndI">
+<meta property="og:description" content="A tug of war with your thumbs. Tap faster to pull the rope to your side. Join my room!">
+<meta property="og:url" content="https://youandi.route34solutions.com/tapwar.html">
+<meta property="og:image" content="https://youandi.route34solutions.com/og/tapwar.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tap War · YouAndI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tap War · YouAndI">
+<meta name="twitter:description" content="A tug of war with your thumbs. Tap faster to pull the rope to your side. Join my room!">
+<meta name="twitter:image" content="https://youandi.route34solutions.com/og/tapwar.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script defer src="net.js?v=3"></script>
+<style>
+:root{
+  --bg:#f4f2ee;--card:#ffffff;--ink:#1f1d1a;--muted:#7d776c;--line:#e2ddd2;
+  --accent:#7c3aed;--me:#ff5f7e;--them:#3b82f6;
+  --shadow:0 6px 24px rgba(31,29,26,.10);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:2.4rem;margin:8px 0 4px;text-align:center}
+h1 span{color:var(--accent)}
+.sub{text-align:center;color:var(--muted);margin:0 0 24px}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-weight:500;margin-bottom:4px}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+label{display:block;font-weight:600;margin-bottom:6px}
+.inp{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;outline:none;font-size:1rem}
+.inp:focus{border-color:var(--accent)}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:1rem}
+.btn.alt{background:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center}
+.row .inp{flex:1}
+.or{text-align:center;color:var(--muted);margin:14px 0}
+.code{font-size:3rem;font-weight:700;letter-spacing:.3em;text-align:center;color:var(--accent);margin:8px 0}
+.center{text-align:center}
+.dots::after{content:"";animation:dots 1.4s infinite}
+@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+.rules{color:var(--muted);font-size:.9rem;line-height:1.55}
+.rules b{color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.pl{flex:1;background:var(--card);border-radius:14px;padding:8px 12px;box-shadow:var(--shadow);min-width:0}
+.pl small{display:block;color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .rd{display:flex;gap:5px;margin-top:5px}
+.pl .rd i{width:22px;height:7px;border-radius:999px;background:var(--line)}
+.pl.me .rd i.on{background:var(--me)}.pl.them .rd i.on{background:var(--them)}
+.clock{font-family:"Geist",sans-serif;font-weight:900;font-size:1.8rem;min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.clock.low{color:#e5484d}
+.arena{position:relative;background:var(--card);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;height:220px}
+.zone{position:absolute;top:0;bottom:0;width:22%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;font-weight:800;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+.zone.l{left:0;background:linear-gradient(90deg,rgba(255,95,126,.22),rgba(255,95,126,0));color:var(--me)}
+.zone.r{right:0;background:linear-gradient(270deg,rgba(59,130,246,.22),rgba(59,130,246,0));color:var(--them)}
+.midline{position:absolute;left:50%;top:14px;bottom:14px;border-left:3px dashed var(--line)}
+.ropewrap{position:absolute;left:-30%;right:-30%;top:96px;height:30px;transition:transform .09s linear}
+.rope{position:absolute;inset:0;border-radius:999px;background:repeating-linear-gradient(115deg,#c9a26b 0 10px,#a87f47 10px 20px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.12)}
+.flag{position:absolute;left:50%;top:-44px;transform:translateX(-50%);width:6px;height:82px;background:#3d2b14;border-radius:3px}
+.flag::after{content:"";position:absolute;left:6px;top:0;width:34px;height:24px;background:#e5484d;clip-path:polygon(0 0,100% 50%,0 100%)}
+.knot{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);border-radius:50%;background:#8a6332;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.pullers{position:absolute;left:0;right:0;top:150px;display:flex;justify-content:space-between;padding:0 16px;font-weight:700;font-size:.85rem}
+.pullers span{display:flex;align-items:center;gap:6px}
+.pullers i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(255,255,255,.82);backdrop-filter:blur(1px)}
+.overlay h2{margin:0;font-family:"Geist",sans-serif;font-weight:900;font-size:clamp(2.2rem,10vw,4rem);letter-spacing:-.03em;line-height:1}
+.overlay p{margin:8px 0 0;font-weight:600;color:var(--muted)}
+.overlay .btn{margin-top:12px}
+.go{animation:zoom .4s ease}
+@keyframes zoom{from{transform:scale(1.5);opacity:0}to{transform:none;opacity:1}}
+.tapbtn{display:block;width:100%;margin-top:14px;height:min(34vh,240px);border:0;border-radius:26px;background:var(--me);color:#fff;font-family:"Geist",sans-serif;font-weight:900;font-size:clamp(2rem,9vw,3.2rem);letter-spacing:-.02em;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 10px 0 #c43c5a,var(--shadow);transition:transform .05s,box-shadow .05s}
+.tapbtn small{display:block;font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;font-size:1rem;opacity:.9;letter-spacing:0}
+.tapbtn.press{transform:translateY(6px);box-shadow:0 4px 0 #c43c5a,var(--shadow)}
+.tapbtn:disabled{background:#cfc8bb;box-shadow:0 10px 0 #b1a999;cursor:default}
+.stats{display:flex;justify-content:space-between;color:var(--muted);font-weight:600;font-size:.9rem;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:10;max-width:90vw;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(31,29,26,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal .card{max-width:420px;width:100%;text-align:center;margin:0}
+.modal h2{margin:0 0 6px;font-size:1.8rem}
+[data-theme="dark"] .overlay{background:rgba(20,20,22,.82)}
+</style>
+<meta name="theme-color" content="#f8f4ec">
+<link rel="icon" href="icons/tapwar.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="lobby" class="screen">
+    <a href="./" class="back">&larr; All games</a>
+    <img class="gicon" src="icons/tapwar.svg" alt="" width="72" height="72">
+    <h1>Tap <span>War</span></h1>
+    <p class="sub">A tug of war with your thumbs. Tap faster to pull the rope to your side.</p>
+    <div class="card">
+      <label for="name">Your name</label>
+      <input id="name" class="inp" maxlength="16" placeholder="Your name">
+    </div>
+    <div class="card">
+      <button id="createBtn" class="btn" style="width:100%">Create a room</button>
+      <div class="or">or join a friend</div>
+      <div class="row">
+        <input id="joinCode" class="inp" maxlength="4" placeholder="CODE" style="text-transform:uppercase;letter-spacing:.2em">
+        <button id="joinBtn" class="btn alt">Join</button>
+      </div>
+    </div>
+    <div class="card rules">
+      <b>How it works</b><br>
+      Tap the big button (or press any key) as fast as you can when it says GO.<br>
+      Pull the flag into your zone to win the round instantly. Otherwise, whoever is ahead after 10 seconds wins.<br>
+      <b>Best of 3 rounds.</b>
+    </div>
+  </section>
+
+  <section id="wait" class="screen" hidden>
+    <h1>Tap <span>War</span></h1>
+    <div class="card center">
+      <p>Send this code to your friend</p>
+      <div class="code" id="roomCode">----</div>
+      <button id="copyBtn" class="btn ghost">Copy invite link</button>
+      <p class="dots" style="margin-top:18px;color:var(--muted)">Waiting for player 2</p>
+    </div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <div class="top">
+      <div class="pl me"><small id="meName">You</small><div class="rd" id="meRd"></div></div>
+      <div class="clock" id="clock">10</div>
+      <div class="pl them" style="text-align:right"><small id="themName">Player 2</small><div class="rd" id="themRd" style="justify-content:flex-end"></div></div>
+    </div>
+    <div class="arena">
+      <div class="zone l">Your zone</div>
+      <div class="zone r" id="themZone">Their zone</div>
+      <div class="midline"></div>
+      <div class="ropewrap" id="rope"><div class="rope"></div><div class="knot"></div><div class="flag"></div></div>
+      <div class="pullers"><span><i style="background:var(--me)"></i><b id="meLbl">You</b></span><span><b id="themLbl">Player 2</b><i style="background:var(--them)"></i></span></div>
+      <div class="overlay" id="overlay"></div>
+    </div>
+    <button class="tapbtn" id="tap" disabled>PULL!<small>tap as fast as you can</small></button>
+    <div class="stats"><span id="myTaps">0 taps</span><span id="theirTaps">0 taps</span></div>
+  </section>
+
+</div>
+<div class="modal" id="modal" hidden><div class="card" id="modalCard"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const PREFIX = 'doodleduel-tapwar-';
+const ROUND_TIME = 10, WIN_ROUNDS = 2, PER_TAP = 1/34, MAX_PER_TICK = 3, ZONE = 0.56;
+
+let peer=null, conn=null, me='host', other='guest', myName='', partnerName='Player 2';
+let phase='idle', round=0, roundWins={host:0,guest:0}, matchWins={host:0,guest:0};
+let pos=0, taps={host:0,guest:0}, pending=0, endAt=0, tickTimer=null, sendTimer=null, timeLeft=ROUND_TIME;
+let meReady=false, themReady=false;
+
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id); }
+function toast(msg, ms=2000){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true, ms); }
+function send(m){ if(conn && conn.open) conn.send(m); }
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function code4(){ const a='ABCDEFGHJKMNPQRSTUVWXYZ'; let s=''; for(let i=0;i<4;i++) s+=a[Math.floor(Math.random()*a.length)]; return s; }
+function getName(){ const n=$('#name').value.trim() || (me==='host'?'Player 1':'Player 2'); try{localStorage.setItem('dd-name',n);}catch(e){} return n; }
+
+async function createRoom(){
+  me='host'; other='guest'; myName=getName();
+  const code=code4();
+  peer=await ddPeer(PREFIX+code);
+  peer.on('open',()=>{
+    $('#roomCode').textContent=code;
+    $('#copyBtn').onclick=()=>{
+      const link=location.origin+location.pathname+'?room='+code;
+      if(navigator.share) navigator.share({title:'Tap War',text:'Join my Tap War! Code: '+code,url:link}).catch(()=>{});
+      else navigator.clipboard.writeText(link).then(()=>toast('Link copied!'),()=>toast(link,6000));
+    };
+    show('wait');
+  });
+  peer.on('connection',c=>{ if(conn){ c.on('open',()=>c.close()); return; } setupConn(c); });
+  peer.on('error',e=>{ if(e.type==='unavailable-id'){ peer.destroy(); createRoom(); } else toast('Connection problem: '+e.type); });
+}
+
+async function joinRoom(){
+  const code=$('#joinCode').value.trim().toUpperCase();
+  if(code.length!==4){ toast('Enter the 4-letter code'); return; }
+  me='guest'; other='host'; myName=getName();
+  $('#joinBtn').disabled=true; $('#joinBtn').textContent='...';
+  peer=await ddPeer();
+  peer.on('open',()=>{ const c=peer.connect(PREFIX+code,{reliable:true}); setupConn(c); ddWatch(c,()=>{ try{peer.destroy();}catch(e){} conn=null; $('#joinBtn').disabled=false; $('#joinBtn').textContent='Join'; toast("Couldn't connect to the room. Check the code, make sure the other player is still on the waiting screen, and try again.",6000); }); });
+  peer.on('error',e=>{ $('#joinBtn').disabled=false; $('#joinBtn').textContent='Join'; toast(e.type==='peer-unavailable'?'Room not found. Check the code.':'Connection problem: '+e.type); });
+}
+
+function setupConn(c){
+  conn=c;
+  c.on('open',()=>{ c.__ok=true; send({t:'hello',name:myName}); });
+  c.on('data',onMsg);
+  c.on('close',()=>{ if(c.__ok) partnerLeft(); });
+  c.on('error',()=>{ if(c.__ok) partnerLeft(); });
+}
+
+function partnerLeft(){
+  if(phase==='left') return;
+  phase='left'; clearInterval(tickTimer); clearInterval(sendTimer);
+  openModal(`<h2>${esc(partnerName)} left</h2><p style="color:var(--muted)">The connection was closed.</p><button class="btn" onclick="location.href=location.pathname">Back to lobby</button>`);
+}
+
+function onMsg(m){
+  switch(m.t){
+    case 'hello': partnerName=m.name||'Player 2'; enterLobby(); break;
+    case 'ready': themReady=true; renderReady(); if(me==='host') maybeStart(); break;
+    case 'round': startCountdown(m.r); break;
+    case 'taps': if(me==='host' && phase==='pull') hostAddTaps('guest', m.n); break;
+    case 'st': applyState(m); break;
+    case 'end': showRoundEnd(m); break;
+    case 'again': if(phase==='match'){ closeModal(); enterLobby(); } break;
+  }
+}
+
+function enterLobby(){
+  show('game'); phase='lobby'; meReady=false; themReady=false; round=0; roundWins={host:0,guest:0}; pos=0; taps={host:0,guest:0};
+  $('#meName').textContent=myName+' (you)'; $('#themName').textContent=partnerName;
+  $('#meLbl').textContent='You'; $('#themLbl').textContent=partnerName;
+  $('#themZone').textContent=partnerName.slice(0,12)+"'s zone";
+  renderRounds(); renderRope(); setTap(false);
+  renderReady();
+}
+
+function renderReady(){
+  if(phase!=='lobby') return;
+  overlay(`<h2 style="font-size:2rem">Ready to pull?</h2><p>Best of 3 rounds · 10 seconds each</p><button class="btn" id="readyBtn">${meReady?'Waiting…':"I'm ready"}</button><p style="font-size:.9rem">${themReady?esc(partnerName)+' is ready':'<span class="dots">Waiting for '+esc(partnerName)+'</span>'}</p>`);
+  const b=$('#readyBtn'); b.disabled=meReady;
+  b.onclick=()=>{ if(meReady) return; meReady=true; send({t:'ready'}); renderReady(); if(me==='host') maybeStart(); };
+}
+
+function maybeStart(){ if(meReady && themReady && phase==='lobby') hostRound(1); }
+
+function hostRound(r){ send({t:'round',r}); startCountdown(r); }
+
+function startCountdown(r){
+  closeModal();
+  round=r; phase='count'; pos=0; taps={host:0,guest:0}; pending=0; timeLeft=ROUND_TIME;
+  renderRope(); renderClock(); setTap(false);
+  let n=3;
+  const step=()=>{
+    if(n>0){ overlay(`<h2 class="go">${n}</h2><p>Round ${r} · get your thumb ready</p>`); n--; setTimeout(step,700); return; }
+    overlay(`<h2 class="go" style="color:var(--me)">GO!</h2>`);
+    setTimeout(()=>{ if(phase==='pull') $('#overlay').hidden=true; },450);
+    beginPull();
+  };
+  step();
+}
+
+function beginPull(){
+  phase='pull'; setTap(true);
+  clearInterval(sendTimer);
+  if(me==='host'){
+    endAt=performance.now()+ROUND_TIME*1000;
+    clearInterval(tickTimer);
+    tickTimer=setInterval(()=>{
+      timeLeft=Math.max(0,(endAt-performance.now())/1000);
+      const m={t:'st',pos:+pos.toFixed(4),ht:taps.host,gt:taps.guest,time:+timeLeft.toFixed(1)};
+      send(m); applyState(m);
+      if(Math.abs(pos)>=ZONE) hostEnd(pos>0?'host':'guest','pulled');
+      else if(timeLeft<=0) hostEnd(pos>0.0001?'host':pos<-0.0001?'guest':null,'time');
+    },60);
+  } else {
+    sendTimer=setInterval(()=>{ if(pending>0){ send({t:'taps',n:pending}); pending=0; } },70);
+  }
+}
+
+let tickTaps=0, tickStart=0;
+function tap(){
+  if(phase!=='pull') return;
+  const now=performance.now();
+  if(now-tickStart>100){ tickStart=now; tickTaps=0; }
+  if(tickTaps>=MAX_PER_TICK) return;
+  tickTaps++;
+  const b=$('#tap'); b.classList.add('press'); setTimeout(()=>b.classList.remove('press'),60);
+  if(navigator.vibrate) navigator.vibrate(8);
+  if(me==='host') hostAddTaps('host',1);
+  else { pending++; taps.guest++; $('#myTaps').textContent=taps.guest+' taps'; }
+}
+
+function hostAddTaps(who, n){
+  n=Math.max(0,Math.min(n,8));
+  taps[who]+=n;
+  pos += (who==='host'?1:-1)*n*PER_TAP;
+  pos=Math.max(-0.6,Math.min(0.6,pos));
+}
+
+function applyState(m){
+  pos=m.pos; timeLeft=m.time;
+  if(me==='host'){ } else { taps.host=m.ht; taps.guest=Math.max(taps.guest,m.gt); }
+  renderRope(); renderClock();
+  $('#myTaps').textContent=(me==='host'?m.ht:Math.max(taps.guest,m.gt))+' taps';
+  $('#theirTaps').textContent=(me==='host'?m.gt:m.ht)+' taps';
+}
+
+function hostEnd(winner, why){
+  if(phase!=='pull') return;
+  clearInterval(tickTimer);
+  if(winner) roundWins[winner]++;
+  const champ = roundWins.host>=WIN_ROUNDS ? 'host' : roundWins.guest>=WIN_ROUNDS ? 'guest' : null;
+  if(champ) matchWins[champ]++;
+  const m={t:'end',winner,why,rw:{...roundWins},champ,mw:{...matchWins},ht:taps.host,gt:taps.guest,round};
+  send(m); showRoundEnd(m);
+  if(!champ) setTimeout(()=>{ if(phase==='roundover') hostRound(round+1); },2600);
+}
+
+function showRoundEnd(m){
+  phase = m.champ ? 'match' : 'roundover';
+  clearInterval(tickTimer); clearInterval(sendTimer);
+  setTap(false);
+  roundWins=m.rw; matchWins=m.mw; renderRounds();
+  const mine = me==='host'?m.ht:m.gt, theirs = me==='host'?m.gt:m.ht;
+  const head = !m.winner ? 'Dead even!' : m.winner===me ? (m.why==='pulled'?'Pulled it! 💪':'You win the round') : (m.why==='pulled'?`${esc(partnerName)} pulled it`:`${esc(partnerName)} wins the round`);
+  if(m.champ){
+    overlay(`<h2 style="font-size:2.2rem">${m.champ===me?'You win the match!':esc(partnerName)+' wins!'}</h2><p>Rounds ${roundWins[me]} – ${roundWins[other]} · Matches won: you ${matchWins[me]}, ${esc(partnerName)} ${matchWins[other]}</p><button class="btn" id="againBtn">Play again</button>`);
+    $('#againBtn').onclick=()=>{ send({t:'again'}); enterLobby(); };
+  } else {
+    overlay(`<h2 style="font-size:2.2rem">${head}</h2><p>Your taps ${mine} · ${esc(partnerName)} ${theirs}</p><p class="dots">Next round</p>`);
+  }
+}
+
+function overlay(html){ const o=$('#overlay'); o.innerHTML=html; o.hidden=false; }
+function setTap(on){ $('#tap').disabled=!on; }
+function renderRope(){
+  const view = me==='host' ? pos : -pos;
+  const px = -view * $('.arena').clientWidth * 0.6;
+  $('#rope').style.transform=`translateX(${px}px)`;
+}
+function renderClock(){ const c=$('#clock'); c.textContent=Math.ceil(timeLeft); c.classList.toggle('low',phase==='pull'&&timeLeft<=3); }
+function renderRounds(){
+  const dots=n=>Array.from({length:WIN_ROUNDS},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
+  $('#meRd').innerHTML=dots(roundWins[me]); $('#themRd').innerHTML=dots(roundWins[other]);
+}
+
+function openModal(html){ $('#modalCard').innerHTML=html; $('#modal').hidden=false; }
+function closeModal(){ $('#modal').hidden=true; }
+
+$('#tap').addEventListener('pointerdown',e=>{ e.preventDefault(); tap(); });
+document.addEventListener('keydown',e=>{ if($('#game').hidden || document.activeElement.tagName==='INPUT' || e.repeat) return; if(phase==='pull'){ e.preventDefault(); tap(); } });
+$('#createBtn').onclick=createRoom;
+$('#joinBtn').onclick=joinRoom;
+$('#joinCode').addEventListener('keydown',e=>{ if(e.key==='Enter') joinRoom(); });
+window.addEventListener('resize',renderRope);
+window.addEventListener('beforeunload',()=>{ if(peer) peer.destroy(); });
+
+try{ const n=localStorage.getItem('dd-name'); if(n) $('#name').value=n; }catch(e){}
+const roomParam=new URLSearchParams(location.search).get('room');
+if(roomParam){ $('#joinCode').value=roomParam.toUpperCase().slice(0,4); toast('Enter your name and tap Join',4000); }
+</script>
+</body>
+</html>
