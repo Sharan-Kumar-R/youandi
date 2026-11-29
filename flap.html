@@ -23,6 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script defer src="net.js"></script>
 <style>
 :root{
   --bg:#eef4f8;--card:#ffffff;--ink:#16202a;--muted:#6b7785;--line:#dbe4ec;
@@ -160,10 +161,10 @@ function code4(){ const a='ABCDEFGHJKMNPQRSTUVWXYZ'; let s=''; for(let i=0;i<4;i
 function getName(){ const n=$('#name').value.trim() || (me==='host'?'Player 1':'Player 2'); try{localStorage.setItem('dd-name',n);}catch(e){} return n; }
 function rng(s){ return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
 
-function createRoom(){
+async function createRoom(){
   me='host'; other='guest'; myName=getName();
   const code=code4();
-  peer=new Peer(PREFIX+code);
+  peer=await ddPeer(PREFIX+code);
   peer.on('open',()=>{
     $('#roomCode').textContent=code;
     $('#copyBtn').onclick=()=>{
@@ -177,22 +178,22 @@ function createRoom(){
   peer.on('error',e=>{ if(e.type==='unavailable-id'){ peer.destroy(); createRoom(); } else toast('Connection problem: '+e.type); });
 }
 
-function joinRoom(){
+async function joinRoom(){
   const code=$('#joinCode').value.trim().toUpperCase();
   if(code.length!==4){ toast('Enter the 4-letter code'); return; }
   me='guest'; other='host'; myName=getName();
   $('#joinBtn').disabled=true; $('#joinBtn').textContent='...';
-  peer=new Peer();
-  peer.on('open',()=>setupConn(peer.connect(PREFIX+code,{reliable:true})));
+  peer=await ddPeer();
+  peer.on('open',()=>{ const c=peer.connect(PREFIX+code,{reliable:true}); setupConn(c); ddWatch(c,()=>{ try{peer.destroy();}catch(e){} conn=null; $('#joinBtn').disabled=false; $('#joinBtn').textContent='Join'; toast("Couldn't connect to the room. Check the code, make sure the other player is still on the waiting screen, and try again.",6000); }); });
   peer.on('error',e=>{ $('#joinBtn').disabled=false; $('#joinBtn').textContent='Join'; toast(e.type==='peer-unavailable'?'Room not found. Check the code.':'Connection problem: '+e.type); });
 }
 
 function setupConn(c){
   conn=c;
-  c.on('open',()=>send({t:'hello',name:myName}));
+  c.on('open',()=>{ c.__ok=true; send({t:'hello',name:myName}); });
   c.on('data',onMsg);
-  c.on('close',partnerLeft);
-  c.on('error',partnerLeft);
+  c.on('close',()=>{ if(c.__ok) partnerLeft(); });
+  c.on('error',()=>{ if(c.__ok) partnerLeft(); });
 }
 
 function partnerLeft(){

@@ -23,6 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script defer src="net.js"></script>
 <style>
 :root{
   --bg:#eefaff;--card:#ffffff;--ink:#2b2d42;--muted:#8a8da3;--line:#cfeaf6;
@@ -229,10 +230,10 @@ function code4(){ const a='ABCDEFGHJKMNPQRSTUVWXYZ'; let s=''; for(let i=0;i<4;i
 function getName(){ const n=$('#name').value.trim() || (me==='host'?'Player 1':'Player 2'); try{localStorage.setItem('dd-name',n);}catch(e){} return n; }
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 
-function createRoom(){
+async function createRoom(){
   me='host'; other='guest'; myName=getName();
   const code=code4();
-  peer=new Peer(PREFIX+code);
+  peer=await ddPeer(PREFIX+code);
   peer.on('open',()=>{
     $('#roomCode').textContent=code;
     $('#copyBtn').onclick=()=>{
@@ -249,13 +250,13 @@ function createRoom(){
   });
 }
 
-function joinRoom(){
+async function joinRoom(){
   const code=$('#joinCode').value.trim().toUpperCase();
   if(code.length!==4){ toast('Enter the 4-letter code'); return; }
   me='guest'; other='host'; myName=getName();
   $('#joinBtn').disabled=true; $('#joinBtn').textContent='...';
-  peer=new Peer();
-  peer.on('open',()=>setupConn(peer.connect(PREFIX+code,{reliable:true})));
+  peer=await ddPeer();
+  peer.on('open',()=>{ const c=peer.connect(PREFIX+code,{reliable:true}); setupConn(c); ddWatch(c,()=>{ try{peer.destroy();}catch(e){} conn=null; $('#joinBtn').disabled=false; $('#joinBtn').textContent='Join'; toast("Couldn't connect to the room. Check the code, make sure the other player is still on the waiting screen, and try again.",6000); }); });
   peer.on('error',e=>{
     $('#joinBtn').disabled=false; $('#joinBtn').textContent='Join';
     toast(e.type==='peer-unavailable'?'Room not found. Check the code.':'Connection problem: '+e.type);
@@ -264,10 +265,10 @@ function joinRoom(){
 
 function setupConn(c){
   conn=c;
-  c.on('open',()=>send({t:'hello',name:myName}));
+  c.on('open',()=>{ c.__ok=true; send({t:'hello',name:myName}); });
   c.on('data',onMsg);
-  c.on('close',partnerLeft);
-  c.on('error',partnerLeft);
+  c.on('close',()=>{ if(c.__ok) partnerLeft(); });
+  c.on('error',()=>{ if(c.__ok) partnerLeft(); });
 }
 
 function partnerLeft(){
