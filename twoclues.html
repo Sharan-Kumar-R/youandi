@@ -78,6 +78,11 @@ label{display:block;font-weight:500;margin-bottom:6px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .sw{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
 .sw.on{box-shadow:0 0 0 3px var(--ink)}
+.sw.custom{position:relative;display:inline-block;overflow:hidden;background:conic-gradient(#ff4d4d,#ffb020,#ffe14d,#3ddc84,#2bb3ff,#7c5cff,#ff4dd2,#ff4d4d)}
+.sw.custom::after{content:"+";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900;font-size:16px;text-shadow:0 1px 2px rgba(0,0,0,.45);pointer-events:none}
+.sw.custom.set{background:var(--pick)}
+.sw.custom.set::after{content:"";inset:auto 1px 1px auto;width:11px;height:11px;border-radius:50%;border:2px solid #fff;background:conic-gradient(#ff4d4d,#ffb020,#3ddc84,#2bb3ff,#7c5cff,#ff4d4d)}
+.sw.custom input{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);opacity:0;cursor:pointer;border:0;padding:0}
 .sz{width:34px;height:34px;border-radius:10px;border:2px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
 .sz i{display:block;border-radius:50%;background:var(--ink)}
 .sz.on{border-color:var(--ink)}
@@ -485,6 +490,13 @@ function buildTools(){
     b.onclick=()=>{ color=c; erasing=false; $('#eraserBtn').classList.remove('on'); cbox.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b)); };
     cbox.appendChild(b);
   });
+  const pick=document.createElement('label'); pick.className='sw custom'; pick.title='Pick any colour';
+  pick.innerHTML='<input type="color" value="#ff8800" aria-label="Pick any colour">';
+  const inp=pick.querySelector('input');
+  const applyPick=()=>{ color=inp.value; erasing=false; $('#eraserBtn').classList.remove('on'); pick.style.setProperty('--pick',inp.value); pick.classList.add('set'); cbox.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===pick)); };
+  inp.addEventListener('input',applyPick); inp.addEventListener('change',applyPick);
+  pick.addEventListener('click',()=>{ if(pick.classList.contains('set')) applyPick(); });
+  cbox.appendChild(pick);
   const sbox=$('#sizes');
   SIZES.forEach((s,i)=>{
     const b=document.createElement('button'); b.className='sz'+(i===1?' on':'');
