@@ -35,7 +35,7 @@ Charades over video. The actor sees a secret word and acts it on camera, no talk
 - Guess by typing, or say it out loud and the actor taps **Got it!**
 - Roles swap every round
 
-### 🔢 Number Duel
+### 🔢 Code Crack
 A code-breaking game (Bulls & Cows style).
 
 - The room creator picks **3 or 4 digits**
@@ -55,7 +55,7 @@ Both players draw at the same time, then guess each other's word.
 - Guessing one part correctly gives a "that's one part of it!" hint
 - Guess faster, score more. The drawer earns half of the guesser's points
 
-### 🧠 Quiz Duel
+### 🧠 Brain Clash
 Multiple-choice trivia, played head to head.
 
 - The room creator picks a category (General Knowledge, Science, Geography, History, Sports, Movies, Music and more), difficulty and number of questions
@@ -132,7 +132,8 @@ Guess the word before the balloons pop.
 A tug of war with your thumbs.
 
 - Tap the big button (or any key) as fast as you can when it says GO
-- Every tap pulls the rope towards you. Pull the flag into your zone to win the round instantly, or lead after 10 seconds
+- Every tap pulls the rope towards you. No time limit: pull the flag all the way into your corner to win the round
+- After 30 seconds it's sudden death and every tap pulls harder
 - Best of 3 rounds. One device keeps the official rope position and taps are capped at a human-possible rate
 
 ## How to play
@@ -155,9 +156,9 @@ Each game is a single self-contained HTML file with no build step and no backend
 | `doodle.html` | Doodle Duel |
 | `bingo.html` | Bingo Duel |
 | `charades.html` | Act It Out |
-| `number.html` | Number Duel |
+| `number.html` | Code Crack |
 | `twoclues.html` | Two Clues |
-| `quiz.html` | Quiz Duel |
+| `quiz.html` | Brain Clash |
 | `mirror.html` | Mirror Me |
 | `reaction.html` | Reaction Duel |
 | `wordhunt.html` | Word Hunt |
@@ -169,7 +170,7 @@ Each game is a single self-contained HTML file with no build step and no backend
 | `tapwar.html` | Tap War |
 
 - **Peer-to-peer:** the two browsers connect directly over WebRTC using [PeerJS](https://peerjs.com/). The free PeerJS cloud server is used only to set up the connection; game data goes directly between players.
-- **One player runs each round:** the drawer or actor's browser runs the timer, checks guesses and keeps score, then syncs the state to the other player. In Bingo, both sides check their own lines after every call and agree on the winner. In Number Duel, each player's secret never leaves their browser until the game ends; their own browser scores the other player's guesses.
+- **One player runs each round:** the drawer or actor's browser runs the timer, checks guesses and keeps score, then syncs the state to the other player. In Bingo, both sides check their own lines after every call and agree on the winner. In Code Crack, each player's secret never leaves their browser until the game ends; their own browser scores the other player's guesses.
 - **No repeats:** word games deal from a shuffled deck saved in the browser. A word is not shown again, to either player, until the whole list has been used.
 - **Resolution independent drawing:** stroke coordinates are sent normalized (0–1), so drawings look the same on any screen size.
 

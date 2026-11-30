@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Quiz Duel</title>
+<title>Brain Clash</title>
 <meta name="description" content="Same question, four options. Faster correct answers score more. Join my room!">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="YouAndI">
-<meta property="og:title" content="Quiz Duel · YouAndI">
+<meta property="og:title" content="Brain Clash · YouAndI">
 <meta property="og:description" content="Same question, four options. Faster correct answers score more. Join my room!">
 <meta property="og:url" content="https://youandi.route34solutions.com/quiz.html">
 <meta property="og:image" content="https://youandi.route34solutions.com/og/quiz.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Quiz Duel · YouAndI">
+<meta property="og:image:alt" content="Brain Clash · YouAndI">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Quiz Duel · YouAndI">
+<meta name="twitter:title" content="Brain Clash · YouAndI">
 <meta name="twitter:description" content="Same question, four options. Faster correct answers score more. Join my room!">
 <meta name="twitter:image" content="https://youandi.route34solutions.com/og/quiz.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -106,7 +106,7 @@ label{display:block;font-weight:500;margin-bottom:6px}
   <section id="lobby" class="screen">
     <a href="./" class="back">&larr; All games</a>
     <img class="gicon" src="icons/quiz.svg" alt="" width="72" height="72">
-    <h1>Quiz <span>Duel</span></h1>
+    <h1>Brain <span>Clash</span></h1>
     <p class="sub">Same question, four options. Faster correct answers score more.</p>
     <div class="card">
       <label for="name">Your name</label>
@@ -123,7 +123,7 @@ label{display:block;font-weight:500;margin-bottom:6px}
   </section>
 
   <section id="wait" class="screen" hidden>
-    <h1>Quiz <span>Duel</span></h1>
+    <h1>Brain <span>Clash</span></h1>
     <div class="card center">
       <p>Send this code to your friend</p>
       <div class="code" id="roomCode">----</div>
@@ -134,7 +134,7 @@ label{display:block;font-weight:500;margin-bottom:6px}
   </section>
 
   <section id="setup" class="screen" hidden>
-    <h1>Quiz <span>Duel</span></h1>
+    <h1>Brain <span>Clash</span></h1>
     <div class="card set">
       <div><label>Category</label><select id="cat"></select></div>
       <div><label>Difficulty</label><div class="chips" id="diff"></div></div>
@@ -239,7 +239,7 @@ async function createRoom(){
     $('#roomCode').textContent=code;
     $('#copyBtn').onclick=()=>{
       const link=location.origin+location.pathname+'?room='+code;
-      if(navigator.share) navigator.share({title:'Quiz Duel',text:'Join my Quiz Duel! Code: '+code,url:link}).catch(()=>{});
+      if(navigator.share) navigator.share({title:'Brain Clash',text:'Join my Brain Clash! Code: '+code,url:link}).catch(()=>{});
       else navigator.clipboard.writeText(link).then(()=>toast('Link copied!'),()=>toast(link,6000));
     };
     show('wait');

@@ -123,7 +123,7 @@ label{display:block;font-weight:600;margin-bottom:6px}
     <div class="card rules">
       <b>How it works</b><br>
       Tap the big button (or press any key) as fast as you can when it says GO.<br>
-      Pull the flag into your zone to win the round instantly. Otherwise, whoever is ahead after 10 seconds wins.<br>
+      No time limit: the only way to win a round is to pull the flag all the way into your corner. After 30 seconds it's sudden death and every tap pulls harder.<br>
       <b>Best of 3 rounds.</b>
     </div>
   </section>
@@ -142,7 +142,7 @@ label{display:block;font-weight:600;margin-bottom:6px}
   <section id="game" class="screen" hidden>
     <div class="top">
       <div class="pl me"><small id="meName">You</small><div class="rd" id="meRd"></div></div>
-      <div class="clock" id="clock">10</div>
+      <div class="clock" id="clock">0s</div>
       <div class="pl them" style="text-align:right"><small id="themName">Player 2</small><div class="rd" id="themRd" style="justify-content:flex-end"></div></div>
     </div>
     <div class="arena">
@@ -164,11 +164,11 @@ label{display:block;font-weight:600;margin-bottom:6px}
 <script>
 const $ = s => document.querySelector(s);
 const PREFIX = 'doodleduel-tapwar-';
-const ROUND_TIME = 10, WIN_ROUNDS = 2, PER_TAP = 1/34, MAX_PER_TICK = 3, ZONE = 0.56;
+const SUDDEN_DEATH = 30, WIN_ROUNDS = 2, PER_TAP = 1/34, MAX_PER_TICK = 3, ZONE = 0.56;
 
 let peer=null, conn=null, me='host', other='guest', myName='', partnerName='Player 2';
 let phase='idle', round=0, roundWins={host:0,guest:0}, matchWins={host:0,guest:0};
-let pos=0, taps={host:0,guest:0}, pending=0, endAt=0, tickTimer=null, sendTimer=null, timeLeft=ROUND_TIME;
+let pos=0, taps={host:0,guest:0}, pending=0, startAt=0, tickTimer=null, sendTimer=null, elapsed=0, sudden=false;
 let meReady=false, themReady=false;
 
 function show(id){ document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id); }
@@ -242,7 +242,7 @@ function enterLobby(){
 
 function renderReady(){
   if(phase!=='lobby') return;
-  overlay(`<h2 style="font-size:2rem">Ready to pull?</h2><p>Best of 3 rounds · 10 seconds each</p><button class="btn" id="readyBtn">${meReady?'Waiting…':"I'm ready"}</button><p style="font-size:.9rem">${themReady?esc(partnerName)+' is ready':'<span class="dots">Waiting for '+esc(partnerName)+'</span>'}</p>`);
+  overlay(`<h2 style="font-size:2rem">Ready to pull?</h2><p>Best of 3 rounds · pull the flag into your corner</p><button class="btn" id="readyBtn">${meReady?'Waiting…':"I'm ready"}</button><p style="font-size:.9rem">${themReady?esc(partnerName)+' is ready':'<span class="dots">Waiting for '+esc(partnerName)+'</span>'}</p>`);
   const b=$('#readyBtn'); b.disabled=meReady;
   b.onclick=()=>{ if(meReady) return; meReady=true; send({t:'ready'}); renderReady(); if(me==='host') maybeStart(); };
 }
@@ -253,7 +253,7 @@ function hostRound(r){ send({t:'round',r}); startCountdown(r); }
 
 function startCountdown(r){
   closeModal();
-  round=r; phase='count'; pos=0; taps={host:0,guest:0}; pending=0; timeLeft=ROUND_TIME;
+  round=r; phase='count'; pos=0; taps={host:0,guest:0}; pending=0; elapsed=0; sudden=false;
   renderRope(); renderClock(); setTap(false);
   let n=3;
   const step=()=>{
@@ -269,14 +269,14 @@ function beginPull(){
   phase='pull'; setTap(true);
   clearInterval(sendTimer);
   if(me==='host'){
-    endAt=performance.now()+ROUND_TIME*1000;
+    startAt=performance.now();
     clearInterval(tickTimer);
     tickTimer=setInterval(()=>{
-      timeLeft=Math.max(0,(endAt-performance.now())/1000);
-      const m={t:'st',pos:+pos.toFixed(4),ht:taps.host,gt:taps.guest,time:+timeLeft.toFixed(1)};
+      elapsed=(performance.now()-startAt)/1000;
+      sudden = elapsed>=SUDDEN_DEATH;
+      const m={t:'st',pos:+pos.toFixed(4),ht:taps.host,gt:taps.guest,time:+elapsed.toFixed(1),sd:sudden};
       send(m); applyState(m);
       if(Math.abs(pos)>=ZONE) hostEnd(pos>0?'host':'guest','pulled');
-      else if(timeLeft<=0) hostEnd(pos>0.0001?'host':pos<-0.0001?'guest':null,'time');
     },60);
   } else {
     sendTimer=setInterval(()=>{ if(pending>0){ send({t:'taps',n:pending}); pending=0; } },70);
@@ -299,12 +299,14 @@ function tap(){
 function hostAddTaps(who, n){
   n=Math.max(0,Math.min(n,8));
   taps[who]+=n;
-  pos += (who==='host'?1:-1)*n*PER_TAP;
+  pos += (who==='host'?1:-1)*n*PER_TAP*(sudden?1.8:1);
   pos=Math.max(-0.6,Math.min(0.6,pos));
 }
 
 function applyState(m){
-  pos=m.pos; timeLeft=m.time;
+  const wasSudden=sudden;
+  pos=m.pos; elapsed=m.time; sudden=!!m.sd;
+  if(sudden && !wasSudden) toast('⚡ Sudden death! Every tap pulls harder',2500);
   if(me==='host'){ } else { taps.host=m.ht; taps.guest=Math.max(taps.guest,m.gt); }
   renderRope(); renderClock();
   $('#myTaps').textContent=(me==='host'?m.ht:Math.max(taps.guest,m.gt))+' taps';
@@ -344,7 +346,7 @@ function renderRope(){
   const px = -view * $('.arena').clientWidth * 0.6;
   $('#rope').style.transform=`translateX(${px}px)`;
 }
-function renderClock(){ const c=$('#clock'); c.textContent=Math.ceil(timeLeft); c.classList.toggle('low',phase==='pull'&&timeLeft<=3); }
+function renderClock(){ const c=$('#clock'); c.textContent = sudden ? '⚡'+Math.floor(elapsed)+'s' : Math.floor(elapsed)+'s'; c.classList.toggle('low',phase==='pull'&&sudden); c.title = sudden ? 'Sudden death: taps pull harder' : 'Round time'; }
 function renderRounds(){
   const dots=n=>Array.from({length:WIN_ROUNDS},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
   $('#meRd').innerHTML=dots(roundWins[me]); $('#themRd').innerHTML=dots(roundWins[other]);
