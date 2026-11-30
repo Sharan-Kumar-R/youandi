@@ -404,9 +404,9 @@ function drawScene(reset){
   h+='<circle cx="318" cy="40" r="58" fill="url(#sunGlow)"/><circle cx="318" cy="40" r="15" fill="#ffe08a"/>';
   const cloud=(x,y,s,o)=>`<g opacity="${o}" transform="translate(${x} ${y}) scale(${s})"><path d="M0 18 a14 14 0 0 1 14-14 a18 18 0 0 1 32-4 a14 14 0 0 1 22 10 a10 10 0 0 1 2 20 h-62 a10 10 0 0 1-8-12z" fill="#fff"/></g>`;
   h+='<g class="drift">'+cloud(-30,26,1,.9)+cloud(250,70,.8,.8)+cloud(70,92,.6,.65)+'</g>';
-  h+='<path d="M-60 168 Q20 140 100 158 T260 150 T420 160 V200 H-60Z" fill="url(#hillFar)"/>';
-  [[10,150],[34,148],[232,146],[256,148],[300,152]].forEach(([x,y])=>{ h+=`<rect x="${x-1.5}" y="${y}" width="3" height="8" fill="#7a5a3a"/><circle cx="${x}" cy="${y-2}" r="7" fill="#79c06b"/><circle cx="${x-3}" cy="${y-5}" r="3" fill="#9ad38c"/>`; });
-  h+='<path d="M-60 182 Q60 166 170 178 T420 176 V200 H-60Z" fill="url(#hillNear)"/>';
+  h+='<path d="M-900 160 Q-820 142 -740 156 T-580 152 T-420 160 T-260 150 T-60 168 Q20 140 100 158 T260 150 T420 160 T580 150 T740 158 T900 152 T1060 158 T1220 154 V200 H-900Z" fill="url(#hillFar)"/>';
+  [[-330,152],[-250,148],[-160,150],[-112,149],[10,150],[34,148],[232,146],[256,148],[300,152],[430,150],[470,149],[560,147],[650,151]].forEach(([x,y])=>{ h+=`<rect x="${x-1.5}" y="${y}" width="3" height="8" fill="#7a5a3a"/><circle cx="${x}" cy="${y-2}" r="7" fill="#79c06b"/><circle cx="${x-3}" cy="${y-5}" r="3" fill="#9ad38c"/>`; });
+  h+='<path d="M-900 178 Q-780 166 -660 176 T-420 174 T-180 178 T-60 182 Q60 166 170 178 T420 176 T660 180 T900 174 T1140 178 V200 H-900Z" fill="url(#hillNear)"/>';
   h+='<ellipse id="shadow" class="shadow" cx="160" cy="191" rx="18" ry="3.2" fill="#000" opacity=".13"/>';
   h+='<g id="rider" class="rider float">';
   pos.forEach(([x,y],i)=>{
