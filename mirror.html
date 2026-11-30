@@ -200,7 +200,7 @@ let peer = null, conn = null;
 let me = 'host', other = 'guest';
 let myName = '', partnerName = 'Player 2';
 let stream = null, camOn = false;
-let meReady = false, themReady = false;
+let meReady = false, themReady = false, partnerBack = true;
 let poses = [], round = -1, phase = 'idle', shots = [], tickTimer = null, nextTimer = null;
 
 function show(id){ document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id); }
@@ -269,7 +269,7 @@ function onMsg(m){
     case 'snap': snap(); break;
     case 'shot': gotShot(m.i, m.img); break;
     case 'final': finish(); break;
-    case 'again': if(phase==='final') enterGame(); break;
+    case 'again': partnerBack=true; if(phase==='final'){ $('#againNote').textContent=`${partnerName} wants to play again. Save your collage, then tap Play again.`; } else renderSetup(); break;
   }
 }
 
@@ -288,7 +288,7 @@ async function startCamera(){
 }
 
 function enterGame(){
-  show('game'); phase='setup'; round=-1; meReady=false; themReady=false;
+  show('game'); phase='setup'; round=-1; meReady=false;
   $('#meWho').textContent=myName; $('#themWho').textContent=partnerName;
   $('#meShot').hidden=true; $('#themShot').hidden=true; $('#themPh').hidden=false;
   $('#video').hidden=false;
@@ -306,6 +306,7 @@ function renderSetup(){
   $('#readyBtn').className=meReady?'btn ghost':'btn';
   let s = camOn ? 'Looking good! ' : 'Turn on your camera. ';
   s += meReady ? (themReady?'Starting...':`<span class="dots">Waiting for ${esc(partnerName)}</span>`) : (themReady?`${esc(partnerName)} is ready.`:'Tap ready when you are set.');
+  if(!partnerBack) s += `<br><small style="color:var(--muted)">${esc(partnerName)} is still saving their collage</small>`;
   $('#status').innerHTML=s;
 }
 
@@ -463,7 +464,7 @@ async function finish(){
   clearInterval(tickTimer); clearTimeout(nextTimer);
   show('final');
   $('#collages').innerHTML='<p class="center dots" style="color:var(--muted)">Making your collage</p>';
-  $('#againNote').textContent='';
+  $('#againNote').textContent=''; meReady=false; themReady=false; partnerBack=false;
   $('#dlBtn').disabled=true;
   const PER=4, parts=Math.ceil(poses.length/PER);
   collageUrls=[];
