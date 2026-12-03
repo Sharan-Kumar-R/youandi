@@ -244,6 +244,16 @@ h1,.card h2,.step strong,.logo h1{font-family:"Geist",ui-sans-serif,-apple-syste
 .tapwarcard .twflag::after{content:"";position:absolute;left:4px;top:0;width:20px;height:14px;background:#ff5f7e;clip-path:polygon(0 0,100% 50%,0 100%)}
 @keyframes tug{0%,100%{transform:translateX(-26px)}20%{transform:translateX(-14px)}45%{transform:translateX(22px)}60%{transform:translateX(12px)}80%{transform:translateX(30px)}}
 .grid .card:nth-child(15){animation-delay:.98s}
+.fruitcard{background:radial-gradient(120% 90% at 50% 40%,#3a2a78,#1b1538);color:#e9e3ff}
+.fruitcard h2{color:#fff}
+.fruitcard .art{position:relative;height:auto;padding-bottom:12px;gap:10px;display:flex;align-items:center;justify-content:center}
+.fruitcard .fr{font-size:2rem;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));animation:frbob 2.6s ease-in-out infinite}
+.fruitcard .fr:nth-child(2){animation-delay:.3s}.fruitcard .fr:nth-child(3){animation-delay:.6s}.fruitcard .fr:nth-child(4){animation-delay:.9s}
+.fruitcard .slash{position:absolute;left:50%;top:50%;width:190px;height:4px;border-radius:4px;background:linear-gradient(90deg,rgba(120,200,255,0),#fff 60%,rgba(120,200,255,0));box-shadow:0 0 12px rgba(120,200,255,.9);transform:translate(-50%,-50%) rotate(-18deg) scaleX(0);animation:frslash 2.6s ease-in-out infinite}
+@keyframes frbob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(6deg)}}
+@keyframes frslash{0%,55%{transform:translate(-50%,-50%) rotate(-18deg) scaleX(0);opacity:0}62%{opacity:1;transform:translate(-50%,-50%) rotate(-18deg) scaleX(1)}80%,100%{opacity:0;transform:translate(-50%,-50%) rotate(-18deg) scaleX(1)}}
+.grid .card:nth-child(16){animation-delay:1.05s}
+@media (min-width:981px){.grid{grid-template-columns:repeat(4,1fr);gap:18px}.grid .card,.grid .card.wide{grid-column:span 1}.card h2{font-size:clamp(1.45rem,2.1vw,1.95rem)}}
 </style>
 </head>
 <body>
@@ -356,6 +366,12 @@ h1,.card h2,.step strong,.logo h1{font-family:"Geist",ui-sans-serif,-apple-syste
       <h2>Tap War</h2>
       <p>tap faster, pull the rope your way</p>
       <div class="art"><div class="twrope"><span class="twflag"></span></div></div>
+    </a>
+
+    <a class="card fruitcard" href="fruit.html">
+      <h2>Fruit Slash</h2>
+      <p>swipe the fruit, dodge the bombs</p>
+      <div class="art"><span class="fr">🍉</span><span class="fr">🍊</span><span class="fr">💣</span><span class="fr">🍎</span><span class="slash"></span></div>
     </a>
   </div>
 

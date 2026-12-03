@@ -110,3 +110,13 @@ h1{font-weight:800;letter-spacing:-.035em;font-size:clamp(2.4rem,9vw,3.2rem);lin
 .code{font-weight:800}
 .score b,.pl b,.big,.secret,.slot,.cell,.key{font-weight:800}
 .back{font-weight:600}
+
+html,body{touch-action:manipulation}
+.fs-btn{position:absolute;top:10px;right:10px;z-index:6;width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(10,10,22,.45);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.fs-btn:hover{background:rgba(10,10,22,.65)}
+body.playing{padding-top:0!important;overflow:hidden;overscroll-behavior:none}
+body.playing .theme-toggle{display:none}
+body.playing .wrap{max-width:none;padding:8px 8px 0}
+body.playing .hint{display:none}
+body.playing .hud,body.playing .top{max-width:560px;margin:0 auto 8px}
+body.playing .stage{max-height:none;margin:0 auto}

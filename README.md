@@ -136,6 +136,14 @@ A tug of war with your thumbs.
 - After 30 seconds it's sudden death and every tap pulls harder
 - Best of 3 rounds. One device keeps the official rope position and taps are capped at a human-possible rate
 
+### 🍉 Fruit Slash
+Swipe to slice flying fruit, head to head.
+
+- Both players get the exact same fruit and bombs at the same time for **60 seconds**
+- Slice 3 or more in one swipe for a combo bonus. A bomb costs 10 points and jams your blade for a moment
+- Surprise fruit: ⭐ golden (keep slicing, +3 a hit), ❄️ ice (slow motion), 🌈 frenzy (extra fruit from the sides), 💜 ink (splashes ink over the other player's screen) and 🎁 gift box (double points, +15, ink or bombs for the other player)
+- Most points when time runs out wins. All art is drawn in code
+
 ## How to play
 
 1. Open the site and pick a game.
@@ -168,6 +176,7 @@ Each game is a single self-contained HTML file with no build step and no backend
 | `dots.html` | Dots and Boxes |
 | `hangman.html` | Hangman |
 | `tapwar.html` | Tap War |
+| `fruit.html` | Fruit Slash |
 
 - **Peer-to-peer:** the two browsers connect directly over WebRTC using [PeerJS](https://peerjs.com/). The free PeerJS cloud server is used only to set up the connection; game data goes directly between players.
 - **One player runs each round:** the drawer or actor's browser runs the timer, checks guesses and keeps score, then syncs the state to the other player. In Bingo, both sides check their own lines after every call and agree on the winner. In Code Crack, each player's secret never leaves their browser until the game ends; their own browser scores the other player's guesses.
@@ -197,6 +206,10 @@ Fork the repo, then go to **Settings → Pages**, choose the `main` branch and `
 ## Camera and microphone on phones
 
 Mirror Me and Straight Face use the camera. On a phone, a browser usually cannot use the camera while WhatsApp, Meet or FaceTime is using it. Run the video call on one device and the game on another (for example, call on a laptop, play on the phone).
+
+## Full screen
+
+Flap Duel, Tap War and Fruit Slash switch to full screen when you tap **I'm ready**, and have a button in the corner to leave or re-enter it. On iPhones, where browsers don't allow true full screen, the game fills the browser window instead. Double-tap zoom is turned off in these games so fast tapping doesn't zoom the page.
 
 ## Known limitations
 
